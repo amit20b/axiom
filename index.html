@@ -59,6 +59,28 @@ header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
 .vctl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:4px}
 .vplay{min-width:150px}
 .vcap{margin-top:12px;font-size:17px;line-height:1.65;color:var(--mut);min-height:90px}
+.vwrap:not(.fs) .vfsx{display:none!important}
+.vwrap.fs{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#0a1f3d 0%,#02060f 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.vwrap.fs>*{width:min(100%,calc((100dvh - 330px) * 1.2),980px);flex:none}
+.vwrap.fs>.vfsx{display:grid;place-items:center;position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;z-index:2;background:rgba(6,16,34,.82)}
+.vwrap.fs .vcap{min-height:0;text-align:center}
+.vwrap.fs #vhint{display:none}
+body:has(.vwrap.fs){overflow:hidden}
+body:has(.vwrap.fs) .dock{display:none}
+body:has(.vwrap.fs) .spk{bottom:auto;top:calc(10px + env(safe-area-inset-top));left:12px}
+@media (orientation:landscape) and (max-height:560px){
+.vwrap.fs{display:grid;grid-template-columns:auto minmax(200px,1fr);grid-auto-rows:auto;column-gap:18px;align-content:center;justify-content:center}
+.vwrap.fs>*{width:auto}
+.vwrap.fs .vstage{grid-column:1;grid-row:1/7;width:calc((100dvh - 30px) * 1.2);max-width:58vw}
+.vwrap.fs .vtitle,.vwrap.fs .vpts,.vwrap.fs .vbar,.vwrap.fs .vctl,.vwrap.fs .vcap{grid-column:2}
+.vwrap.fs .vtitle{font-size:18px}
+.vwrap.fs>.vfsx{right:auto;left:68px}
+.vwrap.fs .vcap{font-size:15px;max-height:46dvh;overflow:auto}}
+.spk{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:14px;z-index:80;display:flex;align-items:center;direction:ltr;height:46px;border-radius:99px;background:rgba(6,16,34,.84);border:1px solid var(--ln);box-shadow:0 0 18px rgba(64,232,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.spkb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--c);flex:none}
+.spk.muted .spkb{color:#ff6b8a}
+.spk input{width:0;opacity:0;margin:0;pointer-events:none;accent-color:var(--c);transition:width .25s,opacity .2s,margin .25s}
+.spk.open input{width:130px;opacity:1;margin:0 16px 0 4px;pointer-events:auto}
 .vcap .cur{color:var(--ink);background:rgba(64,232,255,.1);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @keyframes vin{from{opacity:0;transform:scale(1.06);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
@@ -316,9 +338,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const DAY = 864e5;
 let DB = null, UID = 'local', SAMPLE = null, TTS = null, DICT = null, IMG_OK = false;
 const CLAUDE_URL = 'https://claude.ai/artifact/KCqG4nYs4w8fXHGWyCxfaG';
-if ('speechSynthesis' in window) { const ss = speechSynthesis; let heV = null, lastCancel = 0, gen = 0; const pick = () => { try { heV = ss.getVoices().find(x => /^he/i.test(x.lang)) || heV; } catch (e) { } }; pick(); try { ss.addEventListener('voiceschanged', pick); } catch (e) { } const say = (t, ok, bad) => { pick(); const u = new SpeechSynthesisUtterance(t); u.lang = 'he-IL'; if (heV) u.voice = heV; u.rate = 1; u.volume = 1; window.__axU = u; u.onend = () => ok(); u.onerror = e => (e && /interrupted|canceled/.test(e.error)) ? ok() : bad({ code: 'error' }); try { ss.resume(); } catch (e) { } ss.speak(u); }; TTS = { unlock: () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } try { const a = new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'); a.play().catch(() => { }); } catch (e) { } }, speak: text => new Promise((res, rej) => { try { const my = ++gen, parts = (String(text).match(/[^.!?]+[.!?]*/g) || [String(text)]).map(x => x.trim()).filter(Boolean); let i = 0; const next = () => { if (my !== gen || i >= parts.length) return res(); try { say(parts[i++], next, rej); } catch (e) { rej({ code: 'error' }); } }; if (ss.speaking || ss.pending) { ss.cancel(); lastCancel = Date.now(); } const gap = 200 - (Date.now() - lastCancel); gap > 0 ? setTimeout(next, gap) : next(); } catch (e) { rej({ code: 'error' }); } }), stop: () => { gen++; try { if (ss.speaking || ss.pending) { ss.cancel(); lastCancel = Date.now(); } } catch (e) { } } }; }
+if ('speechSynthesis' in window) { const ss = speechSynthesis; let heV = null, lastCancel = 0, gen = 0; const pick = () => { try { heV = ss.getVoices().find(x => /^he/i.test(x.lang)) || heV; } catch (e) { } }; pick(); try { ss.addEventListener('voiceschanged', pick); } catch (e) { } const say = (t, ok, bad) => { pick(); const u = new SpeechSynthesisUtterance(t); u.lang = 'he-IL'; if (heV) u.voice = heV; u.rate = 1; u.volume = window.AX_VOL ?? 1; window.__axU = u; u.onend = () => ok(); u.onerror = e => (e && /interrupted|canceled/.test(e.error)) ? ok() : bad({ code: 'error' }); try { ss.resume(); } catch (e) { } ss.speak(u); }; TTS = { unlock: () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } try { const a = new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'); a.play().catch(() => { }); } catch (e) { } }, speak: text => new Promise((res, rej) => { try { const my = ++gen, parts = (String(text).match(/[^.!?]+[.!?]*/g) || [String(text)]).map(x => x.trim()).filter(Boolean); let i = 0; const next = () => { if (my !== gen || i >= parts.length) return res(); try { say(parts[i++], next, rej); } catch (e) { rej({ code: 'error' }); } }; if (ss.speaking || ss.pending) { ss.cancel(); lastCancel = Date.now(); } const gap = 200 - (Date.now() - lastCancel); gap > 0 ? setTimeout(next, gap) : next(); } catch (e) { rej({ code: 'error' }); } }), stop: () => { gen++; try { if (ss.speaking || ss.pending) { ss.cancel(); lastCancel = Date.now(); } } catch (e) { } } }; }
 let tests = [], userSets = [], tasks = [], syncInfo = null, prog = {}, meta = { days: {} }, loaded = false, failed = '', view = { k: 'home' };
 let sound = true; try { sound = localStorage.getItem('qz_snd') !== '0'; } catch (e) { }
+window.AX_VOL = 1; try { const x = parseFloat(localStorage.getItem('ax_vol')); if (x >= 0 && x <= 1) AX_VOL = x; } catch (e) { }
 
 /* ---------- dates ---------- */
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
@@ -436,11 +459,11 @@ function bossList(t, n = 12) {
 /* ---------- sound + fx ---------- */
 let ac = null;
 function beep(kind) {
-  if (!sound) return;
+  if (!sound || !AX_VOL) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const notes = { ok: [660, 990], no: [220, 150], win: [523, 659, 784, 1046], hit: [140, 90], boot: [330, 660, 1320] }[kind] || [440];
-    notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = kind === 'no' || kind === 'hit' ? 'sawtooth' : 'triangle'; o.frequency.value = f; const t0 = ac.currentTime + i * .08; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.1, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .18); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + .2); });
+    notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = kind === 'no' || kind === 'hit' ? 'sawtooth' : 'triangle'; o.frequency.value = f; const t0 = ac.currentTime + i * .08; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(.0003, .1 * AX_VOL), t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .18); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + .2); });
   } catch (e) { }
 }
 function burst(color) {
@@ -475,7 +498,7 @@ function backBar(title) {
   $('bk').onclick = goBack;
   if (SITE && history.state !== 'sub') history.pushState('sub', '');
 }
-function goBack() { if (view.k === 'round') return pauseRound(); if (view.k === 'video') { view.playing = false; vStopVoice(); } stopGalaxy(); home(); }
+function goBack() { if (view.k === 'round') return pauseRound(); if (view.k === 'video') { view.playing = false; vStopVoice(); exitFs(); } stopGalaxy(); home(); }
 addEventListener('popstate', () => { if (view.k !== 'home') goBack(); });
 const RKEY = 'ax_round';
 function saveRound() {
@@ -597,7 +620,32 @@ async function briefing() {
   try { await TTS.speak(txt, { voice: 'glassy', language: 'he' }); } catch (e) { if (e && e.code === 'not_granted') TTS = null; }
   b.classList.remove('on');
 }
-function toggleSound() { sound = !sound; try { localStorage.setItem('qz_snd', sound ? '1' : '0'); } catch (e) { } const b = $('snd'); if (b) b.textContent = sound ? '🔊 צלילים פועלים' : '🔇 צלילים כבויים'; }
+function toggleSound() { setMute(sound); }
+/* ---------- speaker: mute + volume ---------- */
+function spkIcon() { const m = !sound || !AX_VOL; return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" fill-opacity=".25"/>${m ? '<path d="M17 9.5l5 5M22 9.5l-5 5"/>' : AX_VOL < .5 ? '<path d="M16.5 9.5a4 4 0 0 1 0 5"/>' : '<path d="M16.5 9.5a4 4 0 0 1 0 5"/><path d="M19.5 6.8a8 8 0 0 1 0 10.4"/>'}</svg>`; }
+function spkSync() { const b = $('spkb'); if (b) { b.innerHTML = spkIcon(); b.setAttribute('aria-label', sound ? 'השתק' : 'בטל השתקה'); } const r = $('spkr'); if (r) r.value = Math.round(AX_VOL * 100); const c = $('snd'); if (c) c.textContent = sound ? '🔊 צלילים פועלים' : '🔇 צלילים כבויים'; const s = $('spk'); if (s) s.classList.toggle('muted', !sound || !AX_VOL); }
+function setMute(m) { sound = !m; try { localStorage.setItem('qz_snd', sound ? '1' : '0'); } catch (e) { } if (m) { try { TTS && TTS.stop && TTS.stop(); } catch (e) { } } else { try { TTS && TTS.unlock && TTS.unlock(); } catch (e) { } } spkSync(); }
+let spkT = 0;
+function spkOpen(on) { const s = $('spk'); if (!s) return; s.classList.toggle('open', on); clearTimeout(spkT); if (on) spkT = setTimeout(() => s.classList.remove('open'), 4000); }
+function spkInit() {
+  if ($('spk')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="spk" id="spk"><button class="spkb" id="spkb"></button><input type="range" id="spkr" dir="ltr" min="0" max="100" step="5" aria-label="ווליום"></div>`);
+  $('spkb').onclick = () => { if (!$('spk').classList.contains('open')) return spkOpen(true); setMute(sound); spkOpen(true); };
+  const r = $('spkr');
+  r.oninput = () => { AX_VOL = r.value / 100; try { localStorage.setItem('ax_vol', String(AX_VOL)); } catch (e) { } if (AX_VOL && !sound) setMute(false); if (!AX_VOL) { try { TTS && TTS.stop && TTS.stop(); } catch (e) { } } spkSync(); spkOpen(true); };
+  r.onchange = () => beep('ok');
+  spkSync();
+}
+/* ---------- video full screen ---------- */
+const FS_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', FS_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function exitFs() { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); } catch (e) { } }
+function vFull(on) {
+  const w = app.querySelector('.vwrap'); if (!w) return; if (on == null) on = !w.classList.contains('fs');
+  w.classList.toggle('fs', on); const b = $('vfs'); if (b) { b.innerHTML = on ? FS_OFF : FS_ON; b.setAttribute('aria-label', on ? 'צא ממסך מלא' : 'מסך מלא'); }
+  try { if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); else if (!on) exitFs(); } catch (e) { }
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && app.querySelector('.vwrap.fs')) vFull(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && app.querySelector('.vwrap.fs')) vFull(false); });
 
 /* ---------- ROUNDS ---------- */
 let timers = [];
@@ -887,11 +935,12 @@ function videoView(tid, start) {
   stopGalaxy(); clearTimers(); view = { k: 'video', t, i: start || 0, playing: false }; setNav('home'); document.body.classList.remove('alert');
   app.innerHTML = `<div class="vwrap"><div class="vtitle" id="vtt"></div><div class="vstage" id="vst"></div><div class="vpts" id="vpt"></div>
     <div class="vbar" id="vbar">${t.video.map((_, i) => `<button data-vi="${i}" aria-label="פרק ${i + 1}"><i></i></button>`).join('')}</div>
-    <div class="vctl"><button class="ib" id="vprev" aria-label="הקודם">→</button><button class="b vplay" id="vplay">▶ הפעל</button><button class="ib" id="vnext" aria-label="הבא">←</button></div>${SITE ? '<div class="small" id="vhint" style="text-align:center;margin-top:8px;opacity:.8">🔇 אין קול? כבה מצב שקט והגבר ווליום · <a href="https://claude.ai/artifact/KCqG4nYs4w8fXHGWyCxfaG" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">צפה עם הקול של Claude</a></div>' : ''}
-    <div class="vcap" id="vcap" dir="rtl"></div></div>`;
+    <div class="vctl"><button class="ib" id="vprev" aria-label="הקודם">→</button><button class="b vplay" id="vplay">▶ הפעל</button><button class="ib" id="vnext" aria-label="הבא">←</button><button class="ib" id="vfs" aria-label="מסך מלא">${FS_ON}</button></div>${SITE ? '<div class="small" id="vhint" style="text-align:center;margin-top:8px;opacity:.8">🔇 אין קול? כבה מצב שקט והגבר ווליום · <a href="https://claude.ai/artifact/KCqG4nYs4w8fXHGWyCxfaG" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">צפה עם הקול של Claude</a></div>' : ''}
+    <div class="vcap" id="vcap" dir="rtl"></div><button class="ib vfsx" id="vfsx" aria-label="צא ממסך מלא">✕</button></div>`;
   backBar('🎬 ' + t.title);
   $('vplay').onclick = () => { if (view.playing) return vPause(); try { TTS && TTS.unlock && TTS.unlock(); } catch (e) { } vPlay(); };
   $('vnext').onclick = () => vJump(view.i + 1);
+  $('vfs').onclick = () => vFull(); $('vfsx').onclick = () => vFull(false);
   $('vprev').onclick = () => vJump(view.i - 1);
   app.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => vJump(+b.dataset.vi));
   vShow(view.i);
@@ -917,8 +966,9 @@ async function vPlay() {
   v.playing = true; $('vplay').textContent = '⏸ עצור'; const tok = ++vTok;
   while (view === v && v.playing && v.i < v.t.video.length) {
     vShow(v.i); const sc = v.t.video[v.i], wait = new Promise(r => setTimeout(r, vEst(sc.say)));
-    if (TTS) { try { await Promise.race([TTS.speak(sc.say, { voice: 'glassy', language: 'he' }), new Promise(r => setTimeout(r, vEst(sc.say) * 1.8 + 3000))]); } catch (e) { if (tok !== vTok) return; const h = SITE && $('vhint'); if (h && !h.dataset.err) { h.dataset.err = 1; h.insertAdjacentText('afterbegin', '⚠️ הקול של האייפון נכשל. '); } await wait; } }
+    if (TTS && sound && AX_VOL) { try { await Promise.race([TTS.speak(sc.say, { voice: 'glassy', language: 'he' }), new Promise(r => setTimeout(r, vEst(sc.say) * 1.8 + 3000))]); } catch (e) { if (tok !== vTok) return; const h = SITE && $('vhint'); if (h && !h.dataset.err) { h.dataset.err = 1; h.insertAdjacentText('afterbegin', '⚠️ הקול של האייפון נכשל. '); } await wait; } }
     else await wait;
+    if (tok === vTok && (!sound || !AX_VOL)) await wait;
     if (tok !== vTok || view !== v || !v.playing) return;
     await new Promise(r => setTimeout(r, 650));
     if (tok !== vTok) return;
@@ -932,7 +982,7 @@ function vJump(i) { const v = view; if (v.k !== 'video') return; i = Math.max(0,
 function vEnd() {
   const v = view; v.playing = false; vStopVoice(); beep('win'); burst();
   app.querySelector('.vctl').innerHTML = `<button class="b hot" id="vboss">🐉 קרב בוס</button><button class="b gh" id="vagain">↻ שוב</button>`;
-  $('vboss').onclick = () => bossIntro(v.t.id); $('vagain').onclick = () => { v.i = 0; videoView(v.t.id); };
+  $('vboss').onclick = () => { exitFs(); bossIntro(v.t.id); }; $('vagain').onclick = () => { v.i = 0; videoView(v.t.id); };
 }
 
 /* ---------- AI COPILOT ---------- */
@@ -1150,6 +1200,7 @@ function bootSeq() {
   const iv = setInterval(() => { pre.textContent += (i ? '\n' : '') + lines[i]; if (++i >= lines.length) { clearInterval(iv); setTimeout(done, 300); } }, 210);
 }
 bootSeq();
+spkInit();
 home();
 (async () => {
   const st = loadStore();
