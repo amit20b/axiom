@@ -405,6 +405,36 @@ function saveDocOld(id, data) {
 }
 const saveProg = t => saveDoc(pid(t), P(t));
 
+/* ---------- back bar, swipe back, saved rounds ---------- */
+const SITE = /github\.io$/.test(location.hostname);
+function backBar(title) {
+  app.insertAdjacentHTML('afterbegin', `<div class="qtop"><button class="x" id="bk" aria-label="חזרה">→</button>${title ? `<h2 style="margin:0">${esc(title)}</h2>` : ''}</div>`);
+  $('bk').onclick = goBack;
+  if (SITE && history.state !== 'sub') history.pushState('sub', '');
+}
+function goBack() { if (view.k === 'round') return pauseRound(); stopGalaxy(); home(); }
+addEventListener('popstate', () => { if (view.k !== 'home') goBack(); });
+const RKEY = 'ax_round';
+function saveRound() {
+  const v = view; if (v.k !== 'round') return;
+  const ref = x => [x.t.id, x.q.id];
+  const d = { at: Date.now(), mode: v.mode, items: v.list.map(ref), i: v.i, score: v.score, combo: v.combo, best: v.best, right: v.right, missed: v.missed.map(ref), res: v.res.map(x => [x.t.id, x.q.id, x.ok ? 1 : 0]), before: v.before, guess: v.guess == null ? null : v.guess, shields: v.shields, hp: v.hp, topic: v.topic || null, el: Date.now() - v.t0, cum: v.cum };
+  try { localStorage.setItem(RKEY, JSON.stringify(d)); } catch (e) { }
+}
+function clearRound() { try { localStorage.removeItem(RKEY); } catch (e) { } }
+function savedRound() { try { const d = JSON.parse(localStorage.getItem(RKEY) || 'null'); return d && Date.now() - d.at < 12 * 3600e3 && Array.isArray(d.items) ? d : null; } catch (e) { return null; } }
+function resumeRound(d) {
+  const find = (tid, qid) => { const t = allTests().find(x => x.id === tid), q = t && t.questions.find(y => y.id === qid); return t && q ? { t, q } : null; };
+  const list = d.items.map(([a, b]) => find(a, b));
+  if (list.some(x => !x) || d.i >= list.length) { clearRound(); return false; }
+  run(list, d.mode, { guess: d.guess, shields: d.shields, hp: d.hp, topic: d.topic, resume: d });
+  return true;
+}
+function pauseRound() { saveRound(); clearTimers(); view = { k: 'home' }; home(); }
+const MODE_NAME = { mission: 'משימת היום', test: 'תרגול', mis: 'טעויות', topic: 'תרגול נושא', boss: 'קרב בוס' };
+let resumedOnce = false;
+function tryResume() { if (resumedOnce || !loaded) return; resumedOnce = true; const d = savedRound(); if (d && view.k === 'home') resumeRound(d); }
+
 /* ---------- nav ---------- */
 function setNav(v) { document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 document.querySelectorAll('#dock button').forEach(b => b.onclick = () => { stopGalaxy(); if (view.k === 'round') clearTimers(); ({ home, galaxy, ai: () => aiView(), scan: scanView })[b.dataset.v](); window.scrollTo(0, 0); });
@@ -432,7 +462,9 @@ function home() {
   const wk = []; const sun = new Date(today() - today().getDay() * DAY);
   for (let i = 0; i < 7; i++) { const d = new Date(+sun + i * DAY), k = dkey(d); wk.push(`<i class="${meta.days[k] ? 'on' : ''} ${k === dkey(today()) ? 'now' : ''} ${i === 6 ? 'sat' : ''}">${'אבגדהוש'[i]}</i>`); }
   const pct = all == null ? 0 : all;
-  let out = `<section class="pn hero"><canvas id="lg" class="hlogo" width="68" height="68" aria-hidden="true"></canvas><button class="ib hbrief" id="brief" aria-label="תדריך קולי" title="תדריך קולי"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+  const sr = savedRound();
+  let out = sr ? `<section class="pn" style="border-color:var(--gold)"><div class="lbl" style="color:var(--gold)">⏸ עצרת באמצע</div><h2>${esc(MODE_NAME[sr.mode] || 'סבב')} · שאלה ${Math.min(sr.i + 1, sr.items.length)} מתוך ${sr.items.length}</h2><div class="row"><button class="b" id="resume">▶ להמשיך מאיפה שעצרתי</button><button class="b gh sm" id="drop">לבטל</button></div></section>` : '';
+  out += `<section class="pn hero"><canvas id="lg" class="hlogo" width="68" height="68" aria-hidden="true"></canvas><button class="ib hbrief" id="brief" aria-label="תדריך קולי" title="תדריך קולי"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
     <div class="ring">${ringSvg(150, pct, 9, pctColor(pct))}<svg class="spin" width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="66" fill="none" stroke="rgba(64,232,255,.35)" stroke-width="1" stroke-dasharray="2 7"/><path d="M75 4a71 71 0 0 1 50 21" fill="none" stroke="var(--c)" stroke-width="2"/></svg>
       <div class="val"><b>${all == null ? '--' : pct}<small style="font-size:18px">%</small></b><span>מוכנות כללית</span></div></div>
     <div>
@@ -442,6 +474,8 @@ function home() {
       <div class="row">${up.length ? `<button class="b" id="mission">${si.doneToday ? '▶ סבב בונוס' : '▶ משימת היום · 7 שאלות'}</button>` : `<button class="b" data-nav="scan">📸 סרוק חומר לתרגול</button>`}${up.filter(t => t.summary.length).slice(0, 1).map(t => `<button class="b gh" data-sum="${esc(t.id)}">📄 סיכום ${esc(t.subject)}</button>`).join('')}</div>
     </div></section>`;
   if (hotEx) out += `<div class="alertb"><div><b>מצב התראה</b><div>${esc(hotEx.title)} ${rel(daysTo(hotEx.due))}</div></div><div class="cd" id="cd"></div>${hotEx.test ? `<div class="row" style="margin:0">${hotEx.test.summary.length ? `<button class="b gh sm" data-sum="${esc(hotEx.test.id)}">📄 סיכום</button>` : ''}<button class="b hot sm" data-boss="${esc(hotEx.test.id)}">🐉 קרב בוס</button></div>` : ''}</div>`;
+  let pushAsked = false; try { pushAsked = localStorage.getItem('axiom_push_sent') === '1' || localStorage.getItem('axiom_push_no') === '1'; } catch (e) { }
+  if (!pushAsked) out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔔</div><div style="flex:1"><b>התראות לפני מבחנים</b><div class="small">ערב לפני מבחן ובבוקר שלו</div></div></div><div class="row"><button class="b sm" id="pushOn">הפעל התראות</button><button class="b gh sm" id="pushNo">לא עכשיו</button></div></section>`;
   // timeline
   const span = 14, marks = items.filter(i => i.due && daysTo(i.due) >= 0 && daysTo(i.due) <= span);
   out += `<section class="pn"><div class="lbl">ציר זמן · 14 הימים הקרובים</div>
@@ -471,6 +505,9 @@ function home() {
   $('snd').onclick = toggleSound;
   if (deskBtn) $('app1').onclick = deskBtn.act;
   setSync();
+  { const a = $('pushOn'); if (a) a.onclick = enablePush; const b = $('pushNo'); if (b) b.onclick = () => { try { localStorage.setItem('axiom_push_no', '1'); } catch (e) { } home(); }; }
+  if (sr) { $('resume').onclick = () => { if (!resumeRound(sr)) { toast('הסבב כבר לא זמין'); home(); } }; $('drop').onclick = () => { clearRound(); home(); }; }
+  if (SITE && location.hash) history.replaceState(null, '', location.pathname);
   const mb = $('mission'); if (mb) mb.onclick = predict;
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => startTest(b.dataset.go, 'test'));
   app.querySelectorAll('[data-mis]').forEach(b => b.onclick = () => startTest(b.dataset.mis, 'mis'));
@@ -509,6 +546,7 @@ function predict() {
     <div class="guess">${Array.from({ length: list.length + 1 }, (_, i) => `<button data-g="${i}">${i}</button>`).join('')}</div>
     <div class="small">${meta.ghost ? `👻 הרוח שלך: ${meta.ghost.right}/${meta.ghost.cum.length} ב־${Math.round(meta.ghost.cum[meta.ghost.cum.length - 1] / 1000)} שניות` : '👻 הסבב הזה יהפוך לרוח שתתחרה בה מחר'}</div>
     <div class="row" style="justify-content:center"><button class="b gh sm" id="skipg">דלג</button></div></section>`;
+  backBar('משימת היום');
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => run(list, 'mission', { guess: +b.dataset.g }));
   $('skipg').onclick = () => run(list, 'mission', { guess: null });
 }
@@ -533,6 +571,7 @@ function bossIntro(tid) {
     <div class="small">כמו המבחן האמיתי. כל תשובה נכונה מורידה לבוס חיים, כל טעות שוברת מגן.</div>
     <div class="row" style="justify-content:center"><button class="b hot" id="fight">⚔️ להילחם</button>${t.summary.length ? `<button class="b gh" id="sumfirst">📄 קודם סיכום</button>` : ''}<button class="b gh" id="back">אחר כך</button></div></section>`;
   const sf = $('sumfirst'); if (sf) sf.onclick = () => summaryView(t.id);
+  backBar('');
   $('fight').onclick = () => run(bossList(t), 'boss', { shields: 3, hp: n });
   $('back').onclick = home;
 }
@@ -543,7 +582,7 @@ function summaryView(tid) {
   app.innerHTML = `<div class="qtop"><button class="x" id="sback" aria-label="חזרה">→</button><div><div class="lbl">סיכום · ${esc(t.subject)}</div><h2>${esc(t.emoji)} ${esc(t.title)}</h2></div></div>
     ${t.summary.map((s, i) => `<section class="pn sum"><div class="sh"><h3>${esc(s.h)}</h3>${TTS ? `<button class="say" data-say="${i}" aria-label="הקרא">🔊</button>` : ''}</div><ul>${s.b.split('\n').map(x => x.trim()).filter(Boolean).map(line).join('')}</ul></section>`).join('')}
     <section class="pn end"><div class="small">קראת? עכשיו נבדוק כמה נכנס לראש.</div><div class="row" style="justify-content:center"><button class="b hot" id="sboss">🐉 קרב בוס</button><button class="b gh" id="sgo">▶ 10 שאלות</button></div></section>`;
-  $('sback').onclick = home;
+  $('sback').onclick = goBack; if (SITE && history.state !== 'sub') history.pushState('sub', '');
   $('sboss').onclick = () => bossIntro(t.id);
   $('sgo').onclick = () => startTest(t.id, 'test');
   app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { const s = t.summary[+b.dataset.say]; TTS.speak(s.h + '. ' + s.b.replace(/\n/g, '. ').slice(0, 1900), { voice: 'glassy', language: 'he' }).catch(() => { }); });
@@ -553,22 +592,31 @@ function run(list, mode, extra) {
   clearTimers(); document.body.classList.remove('alert');
   const ts = [...new Set(list.map(x => x.t))];
   view = Object.assign({ k: 'round', mode, list, i: 0, score: 0, combo: 0, best: 0, right: 0, missed: [], before: ts.reduce((a, t) => a + mastered(t), 0), ts, locked: false, t0: Date.now(), cum: [], res: [] }, extra);
+  const r0 = view.resume; delete view.resume;
+  if (r0) {
+    const find = ([a, b]) => view.list.find(x => x.t.id === a && x.q.id === b) || (() => { const t = allTests().find(x => x.id === a), q = t && t.questions.find(y => y.id === b); return t && q ? { t, q } : null; })();
+    Object.assign(view, { i: r0.i, score: r0.score, combo: r0.combo, best: r0.best, right: r0.right, before: r0.before, cum: r0.cum || [], t0: Date.now() - (r0.el || 0),
+      missed: (r0.missed || []).map(find).filter(Boolean), res: (r0.res || []).map(x => { const f = find(x); return f ? { t: f.t, q: f.q, ok: !!x[2] } : null; }).filter(Boolean) });
+  }
+  if (SITE && history.state !== 'sub') history.pushState('sub', '');
+  if (r0 && view.res.length > view.i) view.i = view.res.length; // that question was already answered
   if (mode === 'mission' && meta.ghost && Array.isArray(meta.ghost.cum)) {
     timers.push(setInterval(() => { const v = view; if (v.k !== 'round') return; const el = Date.now() - v.t0, g = meta.ghost.cum.filter(c => c <= el).length, car = document.querySelector('.race .gh'); if (car) car.style.right = (Math.min(g, v.list.length) / v.list.length * 92 + 2) + '%'; }, 200));
   }
-  ask();
+  if (view.i >= view.list.length) finish(false); else ask();
 }
 function ask() {
+  saveRound();
   const v = view, { t, q } = v.list[v.i];
   v.order = shuffle(q.o.map((txt, idx) => ({ txt, idx }))); v.locked = false;
   const ltr = /^[\x00-\x7F]*$/.test(q.q);
-  let head = `<div class="qtop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="prog"><i style="width:${v.i / v.list.length * 100}%"></i></div><div class="combo" id="combo">${v.combo > 1 ? '×' + v.combo : ''}</div></div>`;
+  let head = `<div class="qtop"><button class="x" id="quit" aria-label="חזרה, ההתקדמות נשמרת">→</button><div class="prog"><i style="width:${v.i / v.list.length * 100}%"></i></div><div class="combo" id="combo">${v.combo > 1 ? '×' + v.combo : ''}</div></div>`;
   if (v.mode === 'mission') head += `<div class="race"><span class="fin">🏁</span><span class="car me" style="right:${v.i / v.list.length * 92 + 2}%">אתה</span>${meta.ghost ? '<span class="car gh" style="right:2%">👻 רוח</span>' : ''}</div>`;
   if (v.mode === 'boss') head += `<div class="pn boss" style="padding:12px"><div class="face" id="face">🐉</div><div><div class="lbl">הבוס של ${esc(t.subject)}</div><div class="hp"><i style="width:${v.hp / Math.min(12, v.list.length) * 100}%"></i></div></div><div class="shd">${'🛡️'.repeat(v.shields)}${'<span style="opacity:.25">🛡️</span>'.repeat(3 - v.shields)}</div></div><div class="tmr"><i id="tmr" style="width:100%"></i></div>`;
   app.innerHTML = head + `<section class="pn qcard"><div class="tp">${esc(t.emoji)} ${esc(t.subject)} · ${esc(q.t)} · ${v.i + 1}/${v.list.length}</div><div class="qt" dir="${ltr ? 'ltr' : 'auto'}">${esc(q.q)}</div></section>
     <div class="opts">${v.order.map((o, k) => `<button class="opt" data-k="${k}" dir="auto"><span class="k">${k + 1}</span><span>${esc(o.txt)}</span></button>`).join('')}</div><div id="after"></div>`;
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.k));
-  $('quit').onclick = () => finish(true);
+  $('quit').onclick = pauseRound;
   if (v.mode === 'boss') { const T = 30000, s0 = Date.now(); v.qT && clearInterval(v.qT); v.qT = setInterval(() => { if (view !== v || v.locked) return clearInterval(v.qT); const left = Math.max(0, T - (Date.now() - s0)); const el = $('tmr'); if (el) el.style.width = (left / T * 100) + '%'; if (!left) { clearInterval(v.qT); answer(-1); } }, 100); timers.push(v.qT); }
   window.scrollTo(0, 0);
 }
@@ -578,6 +626,7 @@ function answer(k) {
   const key = pid(t), p = prog[key] = prog[key] ? JSON.parse(JSON.stringify(prog[key])) : { q: {} }; p.q = p.q || {};
   const r = p.q[q.id] = Object.assign({ s: 0, c: 0, w: 0, t: 0, d: 0 }, p.q[q.id]); r.t = Date.now();
   v.cum.push(Date.now() - v.t0); v.res.push({ t, q, ok });
+  saveProg(t);
   btns.forEach((b, j) => { if (v.order[j].idx === q.a) b.classList.add('ok'); else if (j === k) b.classList.add('no'); else b.classList.add('dim'); });
   if (ok) {
     r.c++; r.s++;
@@ -589,9 +638,11 @@ function answer(k) {
     const c = $('combo'); if (c) { c.textContent = v.combo > 1 ? '×' + v.combo : ''; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
     if (v.mode === 'boss') { v.hp--; const f = $('face'); if (f) { f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit'); } const hp = document.querySelector('.hp i'); if (hp) hp.style.width = (v.hp / Math.min(12, v.list.length) * 100) + '%'; beep('hit'); }
     else beep('ok');
+    saveRound();
     timers.push(setTimeout(next, 700));
   } else {
     r.w++; r.s = 0; r.d = +today(); v.combo = 0; v.missed.push({ t, q });
+    saveRound();
     const c = $('combo'); if (c) c.textContent = '';
     beep('no'); try { navigator.vibrate && navigator.vibrate(80); } catch (e) { }
     if (v.mode === 'boss') { v.shields--; const s = document.querySelector('.shd'); if (s) s.innerHTML = '🛡️'.repeat(v.shields) + '<span style="opacity:.25">🛡️</span>'.repeat(3 - v.shields); timers.push(setTimeout(() => v.shields <= 0 ? finish(false) : next(), 900)); return; }
@@ -603,7 +654,7 @@ function answer(k) {
 }
 function next() { const v = view; if (v.k !== 'round') return; v.i++; if (v.i >= v.list.length) finish(false); else ask(); }
 function finish(quit) {
-  const v = view; if (v.k !== 'round') return; clearTimers();
+  const v = view; if (v.k !== 'round') return; clearTimers(); clearRound();
   const answered = v.res.length;
   if (answered) v.ts.forEach(t => { const key = pid(t), p = prog[key] = prog[key] || { q: {} }; p.rounds = (p.rounds || 0) + 1; if (v.mode === 'boss' && !quit) { const sc = v.right / v.list.length; p.boss = { best: Math.max(sc, (p.boss && p.boss.best) || 0), last: sc, at: Date.now() }; } saveProg(t); });
   if (quit) return home();
@@ -660,6 +711,7 @@ function galaxy() {
   app.innerHTML = `<section class="pn gx"><canvas id="gcv" aria-label="גלקסיית הידע"></canvas><div class="hint">גרור לסובב · גע בכוכב לכת</div></section>
     <div class="legend"><span><i style="background:#5f86a8"></i>עוד לא חקרת</span><span><i style="background:#ff3d64"></i>חלש</span><span><i style="background:#ffc94a"></i>בדרך</span><span><i style="background:#40e8ff"></i>טוב</span><span><i style="background:#6dffc6"></i>שולט</span></div>
     <section class="pn" id="gsel"><div class="small">${up.length ? 'כל מבחן הוא שמש. כל נושא הוא כוכב לכת. ככה רואים איפה אתה חזק ואיפה לא.' : 'אין עדיין מבחנים. סרוק חומר או חכה שהבודק יוסיף מבחן.'}</div></section>`;
+  backBar('גלקסיית הידע');
   if (!up.length) return;
   const cv = $('gcv'), g = cv.getContext('2d');
   const nodes = [];
@@ -740,11 +792,12 @@ const RULES = `אתה AXIOM, מורה-רמזים אישי לעמית, תלמיד
 function context() { const up = upcoming(); return up.length ? 'מה עמית לומד עכשיו: ' + up.map(t => `${t.subject} (${t.title}, ${rel(daysTo(t.date))}; נושאים: ${Object.keys(topicsOf(t)).slice(0, 8).join(', ')})`).join(' | ') : 'אין מבחנים קרובים במערכת.'; }
 function aiView(prefill) {
   stopGalaxy(); view = { k: 'ai' }; setNav('ai'); setAlert();
-  if (!SAMPLE) { app.innerHTML = `<section class="pn end"><div style="font-size:44px">✨</div><h2>מורה AI</h2><div class="small" style="margin:8px 0 4px">המורה רץ על Claude. הכפתור פותח את AXIOM בתוך Claude, עם כל ההתקדמות של המבחנים, ושם אפשר לשאול אותו כל שאלה.</div><div class="row" style="justify-content:center"><a class="b" href="${CLAUDE_URL}" target="_blank" rel="noopener">פתח ב־Claude</a></div></section>`; return; }
+  if (!SAMPLE) { app.innerHTML = `<section class="pn end"><div style="font-size:44px">✨</div><h2>מורה AI</h2><div class="small" style="margin:8px 0 4px">המורה רץ על Claude. הכפתור פותח את AXIOM בתוך Claude, ושם אפשר לשאול אותו כל שאלה. כשתחזור לפה, תמשיך בדיוק מאיפה שעצרת.</div><div class="row" style="justify-content:center"><a class="b" href="${CLAUDE_URL}" target="_blank" rel="noopener">פתח ב־Claude</a></div></section>`; backBar(''); return; }
   app.innerHTML = `<section class="pn"><div class="lbl">מורה רמזים · לא נותן תשובות, נותן לך להגיע אליהן</div>
     <div class="chat" id="chat">${chat.length ? '' : `<div class="msg ai">היי עמית. שלח לי שאלה שנתקעת בה, נושא שלא הבנת, או "בחן אותי". אני אתן רמזים, אתה תפתור.</div>`}</div>
     <div class="chips"><button data-c="בחן אותי על המבחן הקרוב">🎯 בחן אותי</button><button data-c="תסביר לי במשפט את הנושא הכי חלש שלי">🧠 הנושא החלש שלי</button><button data-c="עוד רמז">💡 עוד רמז</button></div>
     <div class="cin"><textarea id="cin" placeholder="כתוב או דבר…" rows="2"></textarea>${DICT ? `<button class="ib mic" id="mic" aria-label="דיבור"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ''}<button class="b sm" id="send">שלח</button></div></section>`;
+  backBar('מורה AI');
   renderChat();
   const cin = $('cin');
   $('send').onclick = () => send(cin.value);
@@ -786,7 +839,7 @@ function openExplain(t, q, chosen) {
 let scanBlob = null, scanUrl = '', scanQs = null;
 function scanView() {
   stopGalaxy(); view = { k: 'scan' }; setNav('scan'); setAlert();
-  if (!SAMPLE) { app.innerHTML = `<section class="pn end"><div style="font-size:44px">✨</div><h2>סורק</h2><div class="small" style="margin:8px 0 4px">הסורק הופך צילום מהמחברת לשאלות בעזרת Claude. הכפתור פותח אותו בתוך Claude, והשאלות שתסרוק שם ייכנסו גם לפה.</div><div class="row" style="justify-content:center"><a class="b" href="${CLAUDE_URL}" target="_blank" rel="noopener">פתח ב־Claude</a></div></section>`; return; }
+  if (!SAMPLE) { app.innerHTML = `<section class="pn end"><div style="font-size:44px">✨</div><h2>סורק</h2><div class="small" style="margin:8px 0 4px">הסורק הופך צילום מהמחברת לשאלות בעזרת Claude. הכפתור פותח אותו בתוך Claude.</div><div class="row" style="justify-content:center"><a class="b" href="${CLAUDE_URL}" target="_blank" rel="noopener">פתח ב־Claude</a></div></section>`; backBar(''); return; }
   const up = upcoming();
   app.innerHTML = `<section class="pn"><div class="lbl">סורק · צילום ממחברת או מסיכום → שאלות תרגול</div>
     <label class="drop" id="drop">${scanUrl ? `<img src="${scanUrl}" alt="התמונה שנבחרה">` : `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--c)" stroke-width="1.6"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/></svg><div>גע כדי לצלם או לבחור תמונה</div><div class="small">סיכום, עמוד מהספר, רשימת מילים. לא מטלה להגשה.</div>`}
@@ -795,6 +848,7 @@ function scanView() {
     <div class="row"><button class="b" id="go" ${scanBlob && SAMPLE && IMG_OK ? '' : 'disabled style="opacity:.45"'}>⚡ סרוק</button></div>
     <div class="small" id="sst">${!SAMPLE ? (loaded ? 'הסורק לא זמין בתצוגה הזאת.' : 'מתחבר…') : !IMG_OK ? 'קריאת תמונות לא זמינה בחשבון הזה.' : 'כל שאלה עוברת בדיקה שנייה מול התמונה לפני שהיא נכנסת.'}</div>
     <div id="sres"></div></section>`;
+  backBar('סורק');
   const tg = $('tgt'), dt = $('dt'); const sync = () => { dt.style.display = tg.value ? 'none' : ''; }; tg.onchange = sync; sync();
   $('file').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; scanBlob = await shrink(f); if (scanUrl) URL.revokeObjectURL(scanUrl); scanUrl = URL.createObjectURL(scanBlob); scanQs = null; scanView(); };
   $('go').onclick = doScan;
@@ -909,15 +963,15 @@ let SWR = null;
 async function pushSetup() {
   if (!('serviceWorker' in navigator)) return;
   try { SWR = await navigator.serviceWorker.register('sw.js'); } catch (e) { return; }
-  if (!('PushManager' in window) || VAPID_PUBLIC.startsWith('__')) return;
-  const sub = await SWR.pushManager.getSubscription().catch(() => null);
-  let done = false; try { done = localStorage.getItem('axiom_push_sent') === '1'; } catch (e) { }
-  if (sub && done) return;
-  deskBtn = { label: sub ? '🔔 קוד התראות' : '🔔 הפעל התראות', act: enablePush }; if (view.k === 'home') home();
 }
 async function enablePush() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (ios && !standalone) return toast('קודם תוסיף את AXIOM למסך הבית, ותפתח משם');
+  if (ios && !standalone) {
+    app.innerHTML = `<section class="pn end"><div style="font-size:44px">📲</div><h2>קודם מוסיפים למסך הבית</h2><div class="small" style="margin:8px 0">באייפון התראות עובדות רק מאפליקציה שבמסך הבית:<br>1. כפתור השיתוף ⬆️ בספארי<br>2. "הוסף למסך הבית"<br>3. פותחים את AXIOM מהאייקון ולוחצים שוב "הפעל התראות"</div></section>`;
+    return backBar('');
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('המכשיר הזה לא תומך בהתראות מהאתר');
+  if (!SWR) { try { SWR = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) { return toast('לא הצלחתי להפעיל התראות'); } }
   try {
     if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') return toast('ההתראות לא אושרו');
     const sub = (await SWR.pushManager.getSubscription()) || (await SWR.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) }));
@@ -948,6 +1002,7 @@ home();
   catch (e) { failed = 'אין חיבור כרגע'; }
   try { const r = await fetch('data/tasks.json', { cache: 'no-cache' }); const j = await r.json(); tasks = (j.tasks || []).map(d => cleanTask(String(d.id || ''), d)).filter(Boolean); } catch (e) { }
   if (view.k === 'home') home(); else if (view.k === 'galaxy' && !gx) galaxy(); setAlert(); setSync();
+  tryResume();
   pushSetup();
 })();
 }
