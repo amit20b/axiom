@@ -60,24 +60,25 @@ header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
 .vplay{min-width:150px}
 .vcap{margin-top:12px;font-size:17px;line-height:1.65;color:var(--mut);min-height:90px}
 .vwrap:not(.fs) .vfsx{display:none!important}
-.vwrap.fs{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#0a1f3d 0%,#02060f 62%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
-.vwrap.fs>*{width:min(100%,calc((100dvh - 360px) * 1.2),900px);flex:none}
-.vwrap.fs>.vtitle{margin-top:auto}
-.vwrap.fs>.vcap{margin-bottom:auto}
-.vwrap.fs>.vfsx{display:grid;place-items:center;position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;z-index:2;background:rgba(6,16,34,.82)}
-.vwrap.fs .vcap{min-height:0;text-align:center}
-.vwrap.fs #vhint{display:none}
+.vwrap.fs{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden}
+.vwrap.fs .vstage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none;background:#000}
+.vwrap.fs .vnum{display:none}
+.vwrap.fs .vtitle{position:absolute;top:calc(14px + env(safe-area-inset-top));left:70px;right:70px;margin:0;min-height:0;text-align:center;z-index:3;pointer-events:none;font-size:clamp(16px,2vw,26px)}
+.vwrap.fs .vpts,.vwrap.fs .vcap,.vwrap.fs #vhint{display:none}
+.vwrap.fs .vbar{position:absolute;left:5%;right:5%;bottom:calc(78px + env(safe-area-inset-bottom));margin:0;z-index:3}
+.vwrap.fs .vctl{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:0;z-index:3}
+.vwrap.fs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72));z-index:2;pointer-events:none}
+.vwrap.fs::before{content:'';position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));z-index:2;pointer-events:none}
+.vwrap.fs>.vfsx{display:grid;place-items:center;position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;z-index:4;background:rgba(6,16,34,.82)}
+.vwrap.fs .vtitle,.vwrap.fs .vbar,.vwrap.fs .vctl,.vwrap.fs>.vfsx,.vwrap.fs::after,.vwrap.fs::before{transition:opacity .45s}
+.vwrap.fs.idle .vtitle,.vwrap.fs.idle .vbar,.vwrap.fs.idle .vctl,.vwrap.fs.idle>.vfsx,.vwrap.fs.idle::after,.vwrap.fs.idle::before{opacity:0;pointer-events:none}
+.vwrap.fs.idle,.vwrap.fs.idle *{cursor:none}
+.vwrap.fs .msub{font-size:clamp(16px,2.3vw,34px);bottom:6%;transition:opacity .35s,bottom .45s}
+.vwrap.fs:not(.idle) .msub{bottom:calc(130px + env(safe-area-inset-bottom))}
 body:has(.vwrap.fs){overflow:hidden}
 body:has(.vwrap.fs) .dock{display:none}
-body:has(.vwrap.fs) .spk{bottom:auto;top:calc(10px + env(safe-area-inset-top));left:12px}
-@media (orientation:landscape) and (max-height:560px){
-.vwrap.fs{display:grid;grid-template-columns:auto minmax(200px,1fr);grid-auto-rows:auto;column-gap:18px;align-content:center;justify-content:center}
-.vwrap.fs>*{width:auto}
-.vwrap.fs .vstage{grid-column:1;grid-row:1/7;width:calc((100dvh - 30px) * 1.2);max-width:58vw}
-.vwrap.fs .vtitle,.vwrap.fs .vpts,.vwrap.fs .vbar,.vwrap.fs .vctl,.vwrap.fs .vcap{grid-column:2}
-.vwrap.fs .vtitle{font-size:18px}
-.vwrap.fs>.vfsx{right:auto;left:68px}
-.vwrap.fs .vcap{font-size:15px;max-height:46dvh;overflow:auto}}
+body:has(.vwrap.fs) .spk{bottom:auto;top:calc(10px + env(safe-area-inset-top));left:12px;transition:opacity .45s}
+body:has(.vwrap.fs.idle) .spk{opacity:0;pointer-events:none}
 .spk{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:14px;z-index:80;display:flex;align-items:center;direction:ltr;height:46px;border-radius:99px;background:rgba(6,16,34,.84);border:1px solid var(--ln);box-shadow:0 0 18px rgba(64,232,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .spkb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--c);flex:none}
 .spk.muted .spkb{color:#ff6b8a}
@@ -760,6 +761,8 @@ function vFull(on) {
   const w = app.querySelector('.vwrap'); if (!w) return; if (on == null) on = !w.classList.contains('fs');
   w.classList.toggle('fs', on); const b = $('vfs'); if (b) { b.innerHTML = on ? FS_OFF : FS_ON; b.setAttribute('aria-label', on ? 'צא ממסך מלא' : 'מסך מלא'); }
   try { if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); else if (!on) exitFs(); } catch (e) { }
+  if (!on) { clearTimeout(vIdleT); w.classList.remove('idle'); } else vWake();
+  requestAnimationFrame(() => { vFit(); setTimeout(vFit, 350); });
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && app.querySelector('.vwrap.fs')) vFull(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && app.querySelector('.vwrap.fs')) vFull(false); });
@@ -1057,16 +1060,16 @@ const MDEFS = `<defs>
 const MSKY = ['n', 'd', 'y', 's', 'g'].map(k => `<rect class="msk ${k}" x="-200" y="-200" width="760" height="700" fill="url(#mSk${k.toUpperCase()})"/>`).join('');
 
 /* scenery */
-const mStars = (n, h = 160) => `<g class="stars">${Array.from({ length: n }, (_, i) => { const x = (i * 137.5) % 420 - 30, y = (i * 71.3) % h - 6, r = i % 5 === 0 ? 1.5 : .5 + (i % 3) * .35; return `<circle class="tw" style="animation-delay:${((i % 9) * .37).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#e8f6ff"/>`; }).join('')}</g>`;
+const mStars = (n, h = 160) => `<g class="stars">${Array.from({ length: Math.round(n * 1.4) }, (_, i) => { const x = (i * 137.5) % 640 - 140, y = (i * 71.3) % h - 6, r = i % 5 === 0 ? 1.5 : .5 + (i % 3) * .35; return `<circle class="tw" style="animation-delay:${((i % 9) * .37).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#e8f6ff"/>`; }).join('')}</g>`;
 const mMoon = (x, y) => `<g class="nightonly"><circle cx="${x}" cy="${y}" r="38" fill="url(#mGG)" opacity=".35"/><circle cx="${x}" cy="${y}" r="15" fill="url(#mMoon)"/><circle cx="${x - 4}" cy="${y - 3}" r="3" fill="#d6cca0" opacity=".55"/><circle cx="${x + 5}" cy="${y + 5}" r="2" fill="#d6cca0" opacity=".5"/></g>`;
 const mSun = (x, y) => `<g class="dayonly"><circle cx="${x}" cy="${y}" r="44" fill="url(#mGG)" opacity=".7"/><circle cx="${x}" cy="${y}" r="16" fill="#fff3b8"/></g>`;
 const mCloud = (x, y, s = 1) => mP(x, y, `<g class="drift"><path class="cl" d="M-30 0 Q-31 -14 -16 -14 Q-12 -26 2 -24 Q14 -33 25 -20 Q39 -21 36 -6 Q41 1 30 2 H-26 Q-35 2 -30 0Z" fill="#ffffff" opacity=".85"/></g>`, s);
-const mSea = (y, day) => { const w = (yy, o, c) => `<path class="${c}" d="M-80 ${yy} ${Array.from({ length: 15 }, () => 'q10 -4 20 0 t20 0').join(' ')}" fill="none" stroke="#a8eeff" stroke-opacity="${o}" stroke-width="1.6"/>`; return `<rect x="-120" y="${y}" width="600" height="${360 - y}" fill="url(#${day ? 'mSeaD' : 'mSea'})"/>${w(y + 2, .5, 'wv')}${w(y + 13, .28, 'wv2')}${w(y + 28, .16, 'wv')}`; };
-const mHills = (y, day) => `<path d="M-120 ${y} Q-20 ${y - 30} 60 ${y - 14} T200 ${y - 20} T340 ${y - 10} T480 ${y - 16} V360 H-120Z" fill="url(#${day ? 'mHillD' : 'mHill'})"/>`;
-const mHillsFar = y => `<path d="M-120 ${y} Q0 ${y - 46} 90 ${y - 24} T250 ${y - 36} T480 ${y - 20} V${y + 60} H-120Z" fill="#2c5a6e" opacity=".55"/>`;
-const mCity = (y, lit) => { const b = [[-40, 50, 26], [10, 30, 46], [40, 40, 22], [80, 30, 56], [234, 34, 40], [268, 26, 62], [294, 46, 30], [340, 50, 48]]; let s = ''; b.forEach(([x, w, h], k) => { s += `<rect x="${x}" y="${y - h}" width="${w}" height="${h + 80}" fill="#17213e"/>`; for (let c = 0; c < w - 4; c += 8) s += `<rect x="${x + c + 1}" y="${y - h - 4}" width="4.5" height="4.5" fill="#17213e"/>`; if (lit) s += `<rect class="flick" style="animation-delay:${k * .3}s" x="${x + w / 2 - 2}" y="${y - h + 10}" width="4" height="6" rx="2" fill="#ffd27a"/>`; }); return `<g>${s}<rect x="118" y="${y - 76}" width="110" height="160" fill="#1f2c55"/><path d="M110 ${y - 76} L173 ${y - 104} L236 ${y - 76}Z" fill="#2a3a6b"/>${[128, 146, 164, 182, 200, 216].map(cx => `<rect x="${cx}" y="${y - 66}" width="5" height="58" fill="#ffd27a" opacity="${lit ? .5 : .15}"/>`).join('')}<path d="M162 ${y} V${y - 26} Q173 ${y - 40} 184 ${y - 26} V${y}Z" fill="#ffd27a" opacity="${lit ? .75 : .2}"/></g>`; };
+const mSea = (y, day) => { const w = (yy, o, c) => `<path class="${c}" d="M-280 ${yy} ${Array.from({ length: 24 }, () => 'q10 -4 20 0 t20 0').join(' ')}" fill="none" stroke="#a8eeff" stroke-opacity="${o}" stroke-width="1.6"/>`; return `<rect x="-280" y="${y}" width="920" height="${540 - y}" fill="url(#${day ? 'mSeaD' : 'mSea'})"/>${w(y + 2, .5, 'wv')}${w(y + 13, .28, 'wv2')}${w(y + 28, .16, 'wv')}`; };
+const mHills = (y, day) => `<path d="M-280 ${y} Q-180 ${y - 26} -100 ${y - 10} T60 ${y - 14} T200 ${y - 20} T340 ${y - 10} T480 ${y - 16} T640 ${y - 8} V540 H-280Z" fill="url(#${day ? 'mHillD' : 'mHill'})"/>`;
+const mHillsFar = y => `<path d="M-280 ${y} Q-160 ${y - 40} -70 ${y - 22} T90 ${y - 24} T250 ${y - 36} T480 ${y - 20} T660 ${y - 30} V${y + 60} H-280Z" fill="#2c5a6e" opacity=".55"/>`;
+const mCity = (y, lit) => { const b = [[-230, 44, 34], [-180, 50, 52], [-124, 46, 28], [-80, 40, 44], [-40, 50, 26], [10, 30, 46], [40, 40, 22], [80, 30, 56], [234, 34, 40], [268, 26, 62], [294, 46, 30], [340, 50, 48], [394, 44, 36], [440, 52, 58], [494, 60, 30]]; let s = ''; b.forEach(([x, w, h], k) => { s += `<rect x="${x}" y="${y - h}" width="${w}" height="${h + 80}" fill="#17213e"/>`; for (let c = 0; c < w - 4; c += 8) s += `<rect x="${x + c + 1}" y="${y - h - 4}" width="4.5" height="4.5" fill="#17213e"/>`; if (lit) s += `<rect class="flick" style="animation-delay:${k * .3}s" x="${x + w / 2 - 2}" y="${y - h + 10}" width="4" height="6" rx="2" fill="#ffd27a"/>`; }); return `<g>${s}<rect x="118" y="${y - 76}" width="110" height="160" fill="#1f2c55"/><path d="M110 ${y - 76} L173 ${y - 104} L236 ${y - 76}Z" fill="#2a3a6b"/>${[128, 146, 164, 182, 200, 216].map(cx => `<rect x="${cx}" y="${y - 66}" width="5" height="58" fill="#ffd27a" opacity="${lit ? .5 : .15}"/>`).join('')}<path d="M162 ${y} V${y - 26} Q173 ${y - 40} 184 ${y - 26} V${y}Z" fill="#ffd27a" opacity="${lit ? .75 : .2}"/></g>`; };
 const mColumn = x => `<g><rect x="${x - 10}" y="20" width="20" height="226" fill="url(#mStoneL)"/><rect x="${x - 14}" y="12" width="28" height="10" fill="url(#mGold)"/><rect x="${x - 14}" y="240" width="28" height="10" fill="#38486a"/><path d="M${x - 4} 24 V238 M${x + 3} 24 V238" stroke="#000" stroke-opacity=".12"/></g>`;
-const mBalcony = () => `<rect x="-60" y="236" width="480" height="90" fill="#262f4f"/><rect x="-60" y="236" width="480" height="3" fill="#56648a"/><rect x="-60" y="202" width="480" height="6" rx="2" fill="#8592b0"/>${Array.from({ length: 30 }, (_, k) => `<rect x="${-56 + k * 16}" y="208" width="7" height="28" rx="3.5" fill="#5d6a8b"/>`).join('')}`;
+const mBalcony = () => `<rect x="-280" y="236" width="920" height="300" fill="#262f4f"/><rect x="-280" y="236" width="920" height="3" fill="#56648a"/><rect x="-280" y="202" width="920" height="6" rx="2" fill="#8592b0"/>${Array.from({ length: 58 }, (_, k) => `<rect x="${-280 + k * 16}" y="208" width="7" height="28" rx="3.5" fill="#5d6a8b"/>`).join('')}`;
 const mIsland = (x, y) => mP(x, y, `<ellipse cx="0" cy="5" rx="94" ry="14" fill="url(#mSand)"/><ellipse cx="0" cy="0" rx="84" ry="10" fill="#2f6a46"/><g transform="translate(-66 -2)"><path d="M0 0 Q2 -18 6 -30" stroke="#6b4a2a" stroke-width="2.4" fill="none"/><path d="M6 -30 q-14 -2 -20 6 M6 -30 q12 -6 20 2 M6 -30 q-6 -10 -14 -12 M6 -30 q8 -10 16 -10" stroke="#3fa35a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`);
 const mTowerArt = (x, y, s = 1) => mP(x, y, `<rect x="-18" y="-176" width="36" height="160" fill="url(#mStone)"/>${[-154, -130, -106, -82, -58].map(yy => `<path d="M-18 ${yy} H18" stroke="#1b2540" stroke-opacity=".45"/>`).join('')}<rect x="-23" y="-182" width="46" height="8" fill="#5a6f96"/>${[-23, -12, -1, 10].map(xx => `<rect x="${xx}" y="-190" width="7" height="8" fill="#5a6f96"/>`).join('')}<path d="M-24 -188 L0 -226 L24 -188Z" fill="url(#mRoof)"/><path d="M0 -226 V-242" stroke="#c9d3e6" stroke-width="1.6"/><path class="flag" d="M0 -242 l15 4 l-15 4z" fill="#ffc94a"/><rect class="flick" x="-5.5" y="-160" width="11" height="15" rx="5.5" fill="#ffd27a"/><rect class="flick" style="animation-delay:1.1s" x="-5.5" y="-120" width="11" height="15" rx="5.5" fill="#ffd27a"/><rect x="-5.5" y="-80" width="11" height="15" rx="5.5" fill="#ffe7a8" opacity=".5"/>`, s);
 const mWall = (x, y, w) => mP(x, y, `<rect x="${-w / 2}" y="-34" width="${w}" height="34" fill="url(#mStone)"/>${Array.from({ length: Math.floor(w / 12) }, (_, k) => `<rect x="${-w / 2 + k * 12 + 2}" y="-41" width="7" height="8" fill="#5a6f96"/>`).join('')}<path d="M${-w / 2} -17 H${w / 2}" stroke="#1b2540" stroke-opacity=".4"/><path d="M-10 0 V-17 Q0 -28 10 -17 V0Z" fill="#141b30"/>`);
@@ -1077,19 +1080,19 @@ const mSpark = (col = '#fff3b0') => `<g class="spin"><path d="M0 -14 L3 -3 L14 0
 const mBubble = (w, h, txt, size = 10.5, tail = 1) => `<g><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="10" fill="#fdfbf4" stroke="#1d2b4a" stroke-width="1.2"/><path d="M${tail * 10} -1 l${tail * 6} 12 l${tail * 6} -12Z" fill="#fdfbf4"/>${mT2(0, -h / 2 + size * .38, txt, size, '#1d2b4a', 18, 700)}</g>`;
 const mBadge = (icon, title, sub, w = 132, col = '#40e8ff') => `<g><rect x="${-w / 2}" y="-21" width="${w}" height="42" rx="13" fill="rgba(6,16,34,.9)" stroke="${col}" stroke-width="1.2"/><text x="${-w / 2 + 20}" y="7" text-anchor="middle" font-size="18">${icon}</text>${mT(12, sub ? -2 : 4.5, title, 11.5, '#fff', 800)}${sub ? mT(12, 12, sub, 8.5, '#9fd8ff', 500) : ''}</g>`;
 const mLabel = (txt, col = '#40e8ff', size = 12) => { const w = String(txt).length * size * .56 + 22; return `<g><rect x="${-w / 2}" y="${-size}" width="${w}" height="${size * 1.9}" rx="${size * .95}" fill="rgba(4,12,28,.88)" stroke="${col}"/>${mT(0, size * .35, txt, size, '#fff', 700)}</g>`; };
-const mRain = () => Array.from({ length: 54 }, (_, k) => { const x = (k * 37) % 440 - 40, y = (k * 53) % 140 - 60; return `<line class="rd" style="animation-delay:${((k % 11) * .05).toFixed(2)}s" x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 15}" stroke="#a9d8ff" stroke-opacity=".55" stroke-width="1.2"/>`; }).join('');
+const mRain = () => Array.from({ length: 80 }, (_, k) => { const x = (k * 37) % 700 - 170, y = (k * 53) % 140 - 60; return `<line class="rd" style="animation-delay:${((k % 11) * .05).toFixed(2)}s" x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 15}" stroke="#a9d8ff" stroke-opacity=".55" stroke-width="1.2"/>`; }).join('');
 const mZz = (x, y) => [0, 1, 2].map(k => `<text class="zz" style="animation-delay:${k * .8}s" x="${x + k * 5}" y="${y - k * 5}" font-size="${9 + k * 2}" font-weight="800" fill="#cfe6ff">z</text>`).join('');
 const mQuill = () => `<circle r="22" fill="url(#mGlow)"/><rect x="-16" y="-8" width="24" height="18" rx="2" fill="url(#mPar)"/><path d="M-12 -2 h14 M-12 3 h10" stroke="#8a6a3a" stroke-width="1.2"/><path d="M14 -16 Q4 -6 0 8 Q10 0 16 -14Z" fill="#fff" stroke="#cfd8e3" stroke-width=".8"/>`;
 const mSign = txt => `<path d="M0 0 V-34" stroke="#6b4a2a" stroke-width="3"/><path d="M-22 -44 H18 L26 -36 L18 -28 H-22Z" fill="#c9a46a" stroke="#6b4a2a"/>${mT(0, -32, txt, 11, '#3d2614', 800)}`;
 const mAcre = () => `<rect x="-40" y="-62" width="90" height="62" fill="#c2a06a"/><rect x="-52" y="-84" width="26" height="84" fill="#b8955e"/><rect x="34" y="-76" width="24" height="76" fill="#b8955e"/>${[-52, -44, -36, 34, 42, 50].map(x => `<rect x="${x}" y="${x < 0 ? -90 : -82}" width="5" height="6" fill="#b8955e"/>`).join('')}<path d="M-12 0 V-26 Q0 -40 12 -26 V0Z" fill="#4a3420"/><rect x="-44" y="-70" width="6" height="9" rx="3" fill="#4a3420"/><rect x="42" y="-62" width="6" height="9" rx="3" fill="#4a3420"/>`;
-const mRoad = () => `<path d="M420 262 Q280 244 180 250 T-60 258" stroke="#d8b77a" stroke-opacity=".55" stroke-width="12" fill="none" stroke-linecap="round"/>`;
-const mRoom = (night = 1) => `<rect x="-80" y="-60" width="520" height="420" fill="#2a1b40"/><rect x="-80" y="236" width="520" height="120" fill="#3d2a1e"/><path d="M-80 236 H440" stroke="#5a3d28" stroke-width="3"/><ellipse cx="190" cy="268" rx="130" ry="18" fill="#7a2d4a" opacity=".75"/><ellipse cx="190" cy="268" rx="104" ry="12" fill="none" stroke="#ffc94a" stroke-opacity=".35"/>
+const mRoad = () => `<path d="M660 262 Q280 244 180 250 T-300 258" stroke="#d8b77a" stroke-opacity=".55" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+const mRoom = (night = 1) => `<rect x="-280" y="-220" width="920" height="760" fill="#2a1b40"/><rect x="-280" y="236" width="920" height="300" fill="#3d2a1e"/><path d="M-280 236 H640" stroke="#5a3d28" stroke-width="3"/><ellipse cx="190" cy="268" rx="130" ry="18" fill="#7a2d4a" opacity=".75"/><ellipse cx="190" cy="268" rx="104" ry="12" fill="none" stroke="#ffc94a" stroke-opacity=".35"/>
 <g transform="translate(292 62)"><path d="M-36 96 V0 Q0 -44 36 0 V96Z" fill="${night ? '#0b1f3e' : '#79b8ea'}"/><rect x="-36" y="62" width="72" height="34" fill="${night ? '#0d3b66' : '#2d8bd0'}"/>${night ? '<circle cx="12" cy="10" r="7" fill="#fff3c0"/><circle cx="-14" cy="22" r="1" fill="#fff"/><circle cx="20" cy="40" r="1" fill="#fff"/>' : '<circle cx="12" cy="14" r="9" fill="#fff3b8"/>'}<path d="M-36 96 V0 Q0 -44 36 0 V96" fill="none" stroke="#c9a46a" stroke-width="4"/><path d="M0 -26 V96 M-36 40 H36" stroke="#c9a46a" stroke-width="2"/></g>
-<path d="M-80 -60 H20 Q-6 90 18 236 H-80Z" fill="#5a1f3d"/><path d="M20 -60 Q-6 90 18 236" stroke="#ffc94a" stroke-opacity=".4" stroke-width="2" fill="none"/>
+<path d="M-280 -220 H20 Q-6 90 18 236 H-280Z" fill="#5a1f3d"/><path d="M20 -60 Q-6 90 18 236" stroke="#ffc94a" stroke-opacity=".4" stroke-width="2" fill="none"/>
 <g transform="translate(54 236)"><rect x="-15" y="-30" width="30" height="30" fill="#5a3a26"/><rect x="-3" y="-44" width="6" height="14" fill="#f3e6c4"/><circle cy="-50" r="26" fill="url(#mWarm)" class="flick"/><path class="flick" d="M0 -54 q4 5 0 9 q-4 -4 0 -9z" fill="#ffc94a"/></g>`;
 const mScroll = () => `<g><rect x="-62" y="-44" width="124" height="88" rx="3" fill="url(#mPar)"/><rect x="-68" y="-50" width="136" height="9" rx="4.5" fill="#8a5a2b"/><rect x="-68" y="41" width="136" height="9" rx="4.5" fill="#8a5a2b"/></g>`;
 const mFw = (x, y, col, d) => mP(x, y, `<g class="fw" style="animation-delay:${d}s">${Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${(Math.cos(a) * 6).toFixed(1)}" y1="${(Math.sin(a) * 6).toFixed(1)}" x2="${(Math.cos(a) * 24).toFixed(1)}" y2="${(Math.sin(a) * 24).toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`; }).join('')}<circle r="3" fill="#fff"/></g>`);
-const mConfetti = () => Array.from({ length: 40 }, (_, k) => `<rect class="conf" style="animation-delay:${((k % 10) * .25).toFixed(2)}s;animation-duration:${(2.6 + (k % 4) * .5).toFixed(1)}s" x="${(k * 47) % 380 - 10}" y="-20" width="4" height="7" rx="1" fill="${['#40e8ff', '#ff5a78', '#ffc94a', '#6dffc6', '#b98cff'][k % 5]}"/>`).join('');
+const mConfetti = () => Array.from({ length: 56 }, (_, k) => `<rect class="conf" style="animation-delay:${((k % 10) * .25).toFixed(2)}s;animation-duration:${(2.6 + (k % 4) * .5).toFixed(1)}s" x="${(k * 47) % 640 - 140}" y="-20" width="4" height="7" rx="1" fill="${['#40e8ff', '#ff5a78', '#ffc94a', '#6dffc6', '#b98cff'][k % 5]}"/>`).join('');
 const mBeam = (x, w = 90, h = 260) => `<path d="M${x - 14} -20 L${x + 14} -20 L${x + w / 2} ${h} L${x - w / 2} ${h}Z" fill="url(#mBeam)" opacity=".7"/>`;
 
 /* actors (origin = feet) */
@@ -1201,7 +1204,7 @@ MV.king = {
 MV.tower = {
   sky: 'n', cam0: [92, 186, 1.7],
   art: () => ({ bg: mStars(70, 140) + mMoon(54, 44) + mSun(306, 50),
-    main: mSea(232) + `<path d="M-80 246 Q20 236 96 244 Q140 250 158 266 L158 320 H-80Z" fill="#3b3a4a"/><path d="M-80 246 Q20 236 96 244 Q140 250 158 266" stroke="#6b6a80" stroke-width="2" fill="none"/>` + mG('isl', 'e up', mIsland(250, 238)) + mG('twr', 'e grow', mTowerArt(250, 224)) + mG('wall', 'e grow', mWall(250, 238, 132)) +
+    main: mSea(232) + `<path d="M-280 248 L-80 246 Q20 236 96 244 Q140 250 158 266 L158 540 H-280Z" fill="#3b3a4a"/><path d="M-280 248 L-80 246 Q20 236 96 244 Q140 250 158 266" stroke="#6b6a80" stroke-width="2" fill="none"/>` + mG('isl', 'e up', mIsland(250, 238)) + mG('twr', 'e grow', mTowerArt(250, 224)) + mG('wall', 'e grow', mWall(250, 238, 132)) +
       mG('lock', 'e pop', mP(250, 226, mLock())) + mG('look', 'e pop', mP(306, 197, aGuard(true))) +
       mG('gds', 'e fade', [192, 206, 220, 278, 292].map(x => mP(x, 197, mG('', 'gm', aGuard()), .92)).join('')) +
       mG('n70', 'e pop', mP(112, 90, `<circle r="34" fill="url(#mGG)" opacity=".6"/><text id="m-num" y="9" text-anchor="middle" font-size="32" font-weight="800" fill="#ffc94a">70</text>${mT(0, 28, 'סריסים', 11, '#e6f6ff', 600)}`)) +
@@ -1225,7 +1228,7 @@ MV.eagle = {
 MV.princess = {
   sky: 'd', cam0: [180, 182, 1.15],
   art: () => ({ bg: mStars(30, 90) + mSea(196, 1) + mG('sunr', 'e up', mSun(250, 150)),
-    main: mG('setA', 'e fade on', `<rect x="-80" y="224" width="520" height="140" fill="#3a4a6e"/><path d="M-80 224 H440" stroke="#7d8db0" stroke-width="3"/>${Array.from({ length: 18 }, (_, k) => `<rect x="${-70 + k * 28}" y="206" width="16" height="20" fill="#5a6f96"/>`).join('')}<rect x="-80" y="216" width="520" height="10" fill="#5a6f96"/>`) +
+    main: mG('setA', 'e fade on', `<rect x="-280" y="224" width="920" height="320" fill="#3a4a6e"/><path d="M-280 224 H640" stroke="#7d8db0" stroke-width="3"/>${Array.from({ length: 33 }, (_, k) => `<rect x="${-274 + k * 28}" y="206" width="16" height="20" fill="#5a6f96"/>`).join('')}<rect x="-280" y="216" width="920" height="10" fill="#5a6f96"/>`) +
       mG('setB', 'e fade', mRoom(1)) +
       mG('bonesP', 'e fade on', mP(108, 250, aBones() + mP(-4, -2, aSleeper(), .9))) + mG('zzP', 'e fade on', mP(122, 238, mZz(0, 0))) +
       mP(150, 258, mG('boy', 'e fade', aBoy())) +
@@ -1248,7 +1251,7 @@ MV.ketuba = {
       mG('beam', 'e fade', mBeam(186, 150, 250)) +
       mG('scroll', 'e pop', mP(186, 150, mScroll() + mG('wr', '', `<path class="write" d="M-46 -6 q5 -6 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="#c1121f" stroke-width="1.4" fill="none"/><path class="write" d="M-46 8 q5 -6 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="#c1121f" stroke-width="1.4" fill="none"/><path class="write" d="M-46 22 q5 -6 10 0 t10 0 t10 0 t10 0 t10 0" stroke="#c1121f" stroke-width="1.4" fill="none"/>${mT(0, -20, 'כתובה', 15, '#a50f26', 800)}`))) +
       mG('a1', 'e pop', mP(96, 120, aAngel() + mT(0, 16, 'מיכאל', 10, '#fff', 700))) + mG('a2', 'e pop', mP(278, 120, aAngel() + mT(0, 16, 'גבריאל', 10, '#fff', 700))) +
-      mG('setO', 'e fade', `<rect x="-80" y="-60" width="520" height="420" fill="url(#mSkN)"/>${mStars(40, 120)}<rect x="196" y="-20" width="120" height="250" fill="url(#mStone)"/>${[30, 70, 110, 150].map(y => `<path d="M196 ${y} H316" stroke="#1b2540" stroke-opacity=".45"/>`).join('')}<path d="M236 60 V20 Q256 0 276 20 V60Z" fill="#ffd27a" class="flick"/><g fill="#5a2f1e" opacity=".75"><circle cx="249" cy="34" r="5"/><path d="M243 60 L245 42 Q249 40 253 42 L255 60Z"/><circle cx="264" cy="33" r="5"/><path d="M258 60 L260 41 Q264 39 268 41 L270 60Z"/></g>${mWall(180, 262, 440)}${mG('gdsO', '', [30, 64, 98, 132, 166, 300, 334].map(x => mP(x, 222, mG('', 'gm', aGuard()), 1.25)).join(''))}`) +
+      mG('setO', 'e fade', `<rect x="-280" y="-220" width="920" height="760" fill="url(#mSkN)"/>${mStars(40, 120)}<rect x="196" y="-20" width="120" height="250" fill="url(#mStone)"/>${[30, 70, 110, 150].map(y => `<path d="M196 ${y} H316" stroke="#1b2540" stroke-opacity=".45"/>`).join('')}<path d="M236 60 V20 Q256 0 276 20 V60Z" fill="#ffd27a" class="flick"/><g fill="#5a2f1e" opacity=".75"><circle cx="249" cy="34" r="5"/><path d="M243 60 L245 42 Q249 40 253 42 L255 60Z"/><circle cx="264" cy="33" r="5"/><path d="M258 60 L260 41 Q264 39 268 41 L270 60Z"/></g>${mWall(180, 262, 920)}<rect x="-280" y="262" width="920" height="280" fill="#222c46"/>${mG('gdsO', '', [30, 64, 98, 132, 166, 300, 334].map(x => mP(x, 222, mG('', 'gm', aGuard()), 1.25)).join(''))}`) +
       mG('qm', 'e pop', [64, 132, 334].map(x => mT(x, 172, '?', 18, '#ffc94a', 900)).join('')) + mG('winH', 'e fade', [[244, 14, 0], [262, 8, 1.1]].map(([x, y, d]) => mP(x, y, `<g class="hrt" style="animation-delay:${d}s">${mHeart(.5)}</g>`)).join('')) +
       mG('iron', 'e pop', mP(120, 96, mBadge('😉', 'אירוניה', 'השומרים לא יודעים', 150, '#ffc94a'))) }),
   cues: () => [[0, q => q.in('boy', 'prin', 'ink', 'inkx')], ['מקיז מדמו', q => q.in('drop')], ['וכותב כתובה', q => { q.out('ink', 'inkx'); q.in('scroll'); q.cam(186, 156, 1.55, 2); q.later(700, () => q.in('wr')); }], ['העדים', q => { q.out('drop'); q.in('beam'); q.cam(186, 140, 1.05, 2); }], ['מיכאל', q => q.in('a1')], ['וגבריאל', q => q.in('a2')], ['והסריסים', q => { q.in('setO'); q.cam(180, 160, 1.05, 1.4); }], ['בכל הכוח', q => q.add('gdsO', 'march')], ['ולא יודעים', q => q.in('qm', 'winH')], ['זו האירוניה', q => { q.in('iron'); q.cam(180, 150, 1, 1.2); }]]
@@ -1261,7 +1264,7 @@ MV.ship = {
       mP(150, 246, mG('shipm', 'mvg', mG('ship', 'e fade', aShip()))) +
       mG('chk', 'e pop', mP(300, 206, `<circle r="10" fill="#2fd27a"/><path d="M-4.5 0 L-1 3.5 L5 -3.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`)) +
       mG('hg', 'e pop', mP(96, 104, `<circle r="40" fill="url(#mGlow)" opacity=".7"/><g class="flipH"><path d="M-16 -26 H16 M-16 26 H16" stroke="url(#mGold)" stroke-width="4" stroke-linecap="round"/><path d="M-13 -24 Q-13 -6 0 0 Q-13 6 -13 24 H13 Q13 6 0 0 Q13 -6 13 -24Z" fill="rgba(200,240,255,.25)" stroke="#cfe6ff" stroke-width="1.4"/><path d="M-8 18 Q0 10 8 18 V22 H-8Z" fill="#ffc94a"/><path class="sand" d="M0 0 V18" stroke="#ffc94a" stroke-width="1.6" stroke-dasharray="2 2"/></g>`)) +
-      mG('room2', 'e fade', mRoom(0) + `<path d="M-80 236 V60 H0 V236Z" fill="#2a1b40"/><path d="M-6 236 V128 Q12 104 30 128 V236Z" fill="#1a0f26" stroke="#c9a46a" stroke-width="2"/>`) +
+      mG('room2', 'e fade', mRoom(0) + `<path d="M-280 236 V-220 H0 V236Z" fill="#2a1b40"/><path d="M-6 236 V128 Q12 104 30 128 V236Z" fill="#1a0f26" stroke="#c9a46a" stroke-width="2"/>`) +
       mP(212, 258, mG('boy2', 'e fade dressed', aBoy())) + mP(268, 258, mG('prin2', 'e fade', aPrincess())) +
       mP(80, 260, mG('king2w', 'mvg', mG('king2', 'e fade', aKing()))) +
       mG('exK', 'e pop', mP(112, 148, mEx('#ff5a78'))) +
@@ -1275,7 +1278,7 @@ MV.ship = {
 MV.wedding = {
   sky: 'g', cam0: [180, 96, 1.35],
   art: () => ({ bg: mStars(40, 90) + mG('fw', 'e fade', mFw(70, 60, '#ffc94a', 0) + mFw(290, 48, '#40e8ff', .8) + mFw(190, 34, '#ff5a78', 1.5) + mFw(120, 90, '#6dffc6', 2.1)),
-    main: mCity(244, 1) + `<rect x="-80" y="244" width="520" height="120" fill="#3a2a40"/>` +
+    main: mCity(244, 1) + `<rect x="-280" y="244" width="920" height="300" fill="#3a2a40"/>` +
       `<path d="M40 128 Q180 108 320 128" stroke="#3d2a1e" stroke-width="1" fill="none"/>${[60, 90, 120, 150, 180, 210, 240, 270, 300].map((x, k) => `<circle class="flick" style="animation-delay:${k * .2}s" cx="${x}" cy="${123 - Math.sin(k / 8 * Math.PI) * 14}" r="3.4" fill="${['#ffc94a', '#ff8aa1', '#6dffc6'][k % 3]}"/>`).join('')}` +
       mG('chup', 'e up on', `<path d="M128 146 Q180 128 232 146 L228 156 Q180 140 132 156Z" fill="#fdf8ee"/><path d="M128 146 Q180 128 232 146" stroke="#ffc94a" stroke-width="2" fill="none"/>${[132, 228].map(x => `<rect x="${x - 2}" y="150" width="4" height="112" fill="#c9a46a"/>`).join('')}`) +
       mP(162, 262, mG('', 'dressed', aBoy())) + mP(198, 262, aPrincess(), .95) + mP(290, 264, aKing(), .9) +
@@ -1294,7 +1297,7 @@ MV.steps = {
   art: sc => { const P6 = [[316, 222], [270, 176], [226, 130], [180, 86], [112, 156], [44, 222]], st = sc.steps || []; const say = sc.say || '';
     const desc = st.map(s => { const m = say.match(new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*([^.]+)\\.')); return m ? m[1].trim() : ''; });
     return { bg: mStars(80, 260),
-      main: `<path d="M-40 236 L${P6.map(p => p.join(' ')).join(' L')} L400 236 V320 H-40Z" fill="#0f2a4a" opacity=".55"/><path id="m-path" class="draw" d="M${P6.map(p => p.join(' ')).join(' L')}" stroke="url(#mGold)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+      main: `<path d="M-280 236 L${P6.map(p => p.join(' ')).join(' L')} L640 236 V540 H-280Z" fill="#0f2a4a" opacity=".55"/><path id="m-path" class="draw" d="M${P6.map(p => p.join(' ')).join(' L')}" stroke="url(#mGold)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
         P6.map(([x, y], k) => k < st.length ? mG('p' + k, 'e pop', mP(x, y, `<circle r="${k === 3 ? 9 : 6.5}" fill="${['#40e8ff', '#ff5a78', '#ffc94a', '#ffe14a', '#6dffc6', '#b98cff'][k]}"/><circle r="16" fill="url(#mGlow)" opacity=".7"/>`)) + mG('l' + k, 'e up', mP(k === 0 ? x - 70 : k === 5 ? x + 70 : x, k === 3 ? y - 36 : (k === 0 || k === 5) ? y + 6 : y - 34, `<rect x="${-Math.max(st[k].length * 6.8, desc[k].length * 4.8) / 2 - 8}" y="-20" width="${Math.max(st[k].length * 6.8, desc[k].length * 4.8) + 16}" height="32" rx="9" fill="rgba(3,10,26,.82)"/>` + mT(0, -6, st[k], 12, '#fff', 800) + mT(0, 7, desc[k], 8.5, '#9fd8ff', 500))) : '').join('') +
         mP(328, 222, mG('clw', 'mvg', mP(0, 0, aBoy(), .46))) + mG('fwS', 'e fade', mFw(180, 40, '#ffe14a', 0) + mFw(140, 60, '#40e8ff', .7)) };
   },
@@ -1386,12 +1389,26 @@ function vCompile(sc, def, lines) {
   let cp = 0; const chips = (sc.pts || []).map((t, k) => { const w = String(t).split(/[ :=·,]/).filter(x => x.length > 1)[0] || ''; let g = w ? say.indexOf(w, cp) : -1; if (g < 0) g = w ? say.indexOf(w) : -1; if (g < 0) g = Math.round(say.length * (k + .5) / (sc.pts.length || 1)); else cp = g; return Object.assign(at(g), { k }); });
   return { out, chips, starts };
 }
+function vFit() {
+  const st = $('vst'), svg = st && st.querySelector('svg.mv'); if (!svg) return;
+  const r = st.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const ar = r.width / r.height, w = Math.max(360, Math.min(640, 300 * ar)), h = Math.max(300, Math.min(820, 360 / ar)), x = 180 - w / 2, y = 150 - h / 2, b = 12 * h / 300;
+  svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  const set = (id, a) => { const e = svg.querySelector('#m-' + id); if (e) for (const k in a) e.setAttribute(k, a[k].toFixed(1)); };
+  set('flash', { x, y, width: w, height: h }); set('vig', { x, y, width: w, height: h });
+  set('lbT', { x: x - 5, y: y - 5, width: w + 10, height: b + 5 }); set('lbB', { x: x - 5, y: y + h - b, width: w + 10, height: b + 5 });
+}
+addEventListener('resize', () => { if (view && view.k === 'video') vFit(); });
+let vIdleT = 0;
+function vWake() { const w = app.querySelector('.vwrap.fs'); if (!w) return; w.classList.remove('idle'); clearTimeout(vIdleT); vIdleT = setTimeout(() => { const x = app.querySelector('.vwrap.fs'); if (x && view.playing) x.classList.add('idle'); }, 2600); }
+document.addEventListener('mousemove', () => { if (app.querySelector('.vwrap.fs')) vWake(); }, { passive: true });
+document.addEventListener('pointerdown', () => { const w = app.querySelector('.vwrap.fs'); if (!w) return; w.dataset.wasIdle = w.classList.contains('idle') ? '1' : '0'; vWake(); }, { capture: true, passive: true });
 function vClearCues() { const v = view; (v.cueT || []).forEach(clearTimeout); v.cueT = []; clearInterval(v.subT); }
 function vShow(i, live) {
   const v = view; if (v.k !== 'video') return; const sc = v.t.video[i]; if (!sc) return;
   v.i = i; vClearCues();
   const def = MV[sc.k] || MV.cards, lines = vLines(sc.say), art = (() => { try { return def.art(sc); } catch (e) { return { main: '' }; } })();
-  $('vst').innerHTML = `<div class="vscene"><svg class="mv sk-${def.sky || 'n'}" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${MDEFS}${MSKY}<g id="m-bg" class="mcam">${art.bg || ''}</g><g id="m-cam" class="mcam">${art.main || ''}</g>${art.fx || ''}<rect id="m-flash" class="mflash" width="360" height="300" fill="#fff"/><rect width="360" height="300" fill="url(#mVig)" pointer-events="none"/><rect x="-10" y="-10" width="380" height="22" fill="#000"/><rect x="-10" y="288" width="380" height="22" fill="#000"/></svg><div class="msub" id="msub" dir="rtl"></div><div class="vnum">${i + 1}/${v.t.video.length}</div></div>`;
+  $('vst').innerHTML = `<div class="vscene"><svg class="mv sk-${def.sky || 'n'}" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${MDEFS}${MSKY}<g id="m-bg" class="mcam">${art.bg || ''}</g><g id="m-cam" class="mcam">${art.main || ''}</g>${art.fx || ''}<rect id="m-flash" class="mflash" width="360" height="300" fill="#fff"/><rect id="m-vig" width="360" height="300" fill="url(#mVig)" pointer-events="none"/><rect id="m-lbT" x="-10" y="-10" width="380" height="22" fill="#000"/><rect id="m-lbB" x="-10" y="288" width="380" height="22" fill="#000"/></svg><div class="msub" id="msub" dir="rtl"></div><div class="vnum">${i + 1}/${v.t.video.length}</div></div>`;
   $('vtt').innerHTML = `<span>${esc(sc.h || '')}</span>`;
   $('vpt').innerHTML = (sc.pts || []).map((p, k) => `<span data-p="${k}">${esc(p)}</span>`).join('');
   app.querySelectorAll('[data-vi]').forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('on', k === i); const bar = b.querySelector('i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = k === i && live ? `vfill ${vEst(sc.say)}ms linear forwards` : ''; });
@@ -1401,7 +1418,7 @@ function vShow(i, live) {
   svg.classList.add('instant');
   const q = mQ(svg, true, v); q.cam(...(def.cam0 || [180, 150, 1])); if (def.init) try { def.init(q); } catch (e) { }
   if (!live) { c.out.forEach(x => { try { x.fn(q); } catch (e) { } }); q.cam(...(def.poster || [180, 150, 1])); app.querySelectorAll('#vpt span').forEach(s => s.classList.add('on')); }
-  void svg.getBoundingClientRect(); getComputedStyle(svg.querySelector('#m-cam')).transform;
+  vFit(); void svg.getBoundingClientRect(); getComputedStyle(svg.querySelector('#m-cam')).transform;
   requestAnimationFrame(() => svg.classList.remove('instant'));
 }
 function vLineStart(i) {
@@ -1462,11 +1479,12 @@ function videoView(tid, start) {
   $('vfs').onclick = () => vFull(); $('vfsx').onclick = () => vFull(false);
   $('vprev').onclick = () => vJump(view.i - 1);
   app.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => vJump(+b.dataset.vi));
+  $('vst').onclick = () => { const w = app.querySelector('.vwrap.fs'); if (!w || w.dataset.wasIdle === '1') return; if (view.playing) vPause(); else { try { TTS && TTS.unlock && TTS.unlock(); } catch (e) { } vPlay(); } };
   vShow(view.i);
 }
 async function vPlay() {
   const v = view; if (v.k !== 'video') return;
-  v.playing = true; $('vplay').textContent = '⏸ עצור'; const tok = ++vTok; vRegLines();
+  v.playing = true; $('vplay').textContent = '⏸ עצור'; const tok = ++vTok; vRegLines(); vWake();
   while (view === v && v.playing && v.i < v.t.video.length) {
     vShow(v.i, true);
     await vNarrate(tok);
@@ -1478,7 +1496,7 @@ async function vPlay() {
   if (view === v && v.i >= v.t.video.length) vEnd();
 }
 function vStopVoice() { vTok++; vOnLine = null; if (view.k === 'video') vClearCues(); try { TTS && TTS.stop && TTS.stop(); } catch (e) { } }
-function vPause() { const v = view; v.playing = false; vStopVoice(); const b = $('vplay'); if (b) b.textContent = '▶ המשך'; vShow(v.i); }
+function vPause() { const v = view; v.playing = false; vStopVoice(); clearTimeout(vIdleT); const fw = app.querySelector('.vwrap.fs'); if (fw) fw.classList.remove('idle'); const b = $('vplay'); if (b) b.textContent = '▶ המשך'; vShow(v.i); }
 function vJump(i) { const v = view; if (v.k !== 'video') return; i = Math.max(0, Math.min(v.t.video.length - 1, i)); const was = v.playing; vStopVoice(); v.playing = false; v.i = i; vShow(i); if (was) vPlay(); }
 function vEnd() {
   const v = view; v.playing = false; vStopVoice(); beep('win'); burst();
