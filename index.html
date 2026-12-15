@@ -903,7 +903,7 @@ async function deskSetup(d) {
 }
 
 /* ---------- WEB PUSH ---------- */
-const VAPID_PUBLIC = '__VAPID_PUBLIC__';
+const VAPID_PUBLIC = 'BH1RnsNanDs25eOGwlApuM_XWau7BCg5lHpmMF9-v4uW27t0CtOVW5xOcEhpc8YZapgHIM18whCklzk9g_zQfRg';
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 let SWR = null;
 async function pushSetup() {
