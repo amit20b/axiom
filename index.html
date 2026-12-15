@@ -42,6 +42,67 @@ header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
 .setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 4px 0}
 .chipb{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);font-size:14px;color:var(--mut);background:var(--p)}
 .setrow .sync{margin-inline-start:auto}
+.vtitle{min-height:34px;margin:2px 4px 8px;font:800 22px/1.2 var(--f);color:#fff;text-shadow:0 0 18px rgba(64,232,255,.5)}
+.vtitle span{display:inline-block;animation:flyin .6s both}
+.vstage{position:relative;width:100%;aspect-ratio:6/5;border-radius:22px;overflow:hidden;border:1px solid var(--ln);background:#061229;box-shadow:0 0 40px rgba(64,232,255,.15)}
+.vscene{position:absolute;inset:0;animation:vin .8s both}
+.vsvg{position:absolute;inset:0;width:100%;height:100%;animation:kb 18s ease-out both}
+.vnum{position:absolute;top:10px;left:12px;font:600 12px var(--n);color:#9fb7cc;background:rgba(2,5,12,.55);padding:2px 8px;border-radius:8px}
+.vpts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:34px;margin:10px 0 2px}
+.vpts span{background:rgba(64,232,255,.08);border:1px solid var(--ln);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:500;animation:flyin .5s both}
+.vbar{display:flex;gap:4px;margin:8px 2px}
+.vbar button{flex:1;padding:6px 0}
+.vbar i{display:block;height:4px;border-radius:4px;background-color:rgba(255,255,255,.14);background-image:linear-gradient(270deg,var(--c),var(--c2));background-size:0 100%;background-position:right;background-repeat:no-repeat}
+.vbar .done i,.vbar .on i{background-size:100% 100%}
+.vbar .on i{box-shadow:0 0 8px var(--c)}
+@keyframes vfill{from{background-size:0 100%}to{background-size:100% 100%}}
+.vctl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:4px}
+.vplay{min-width:150px}
+.vcap{margin-top:12px;font-size:17px;line-height:1.65;color:var(--mut);min-height:90px}
+.vcap .cur{color:var(--ink);background:rgba(64,232,255,.1);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@keyframes vin{from{opacity:0;transform:scale(1.06);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes flyin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.vsvg *{transform-box:fill-box}
+.vsvg .tw{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.vsvg .draw{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 2.2s ease-out .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.vsvg .pop{transform-origin:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+.vsvg .rise{animation:rise .9s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.vsvg .waves{animation:waves 4s linear infinite}
+@keyframes waves{to{transform:translateX(-40px)}}
+.vsvg .win{animation:win 2.4s ease-in-out infinite}
+@keyframes win{50%{opacity:.45}}
+.vsvg .blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.vsvg .rain{animation:rain .9s linear infinite}
+@keyframes rain{to{transform:translate(-30px,320px)}}
+.vsvg .lift{animation:lift 7s ease-in-out .6s both}
+@keyframes lift{0%{transform:translate(70px,232px)}35%{transform:translate(70px,232px)}100%{transform:translate(280px,52px)}}
+.vsvg .eagle{animation:flap .5s ease-in-out infinite alternate;transform-origin:center}
+@keyframes flap{to{transform:scaleY(.6)}}
+.vsvg .float{animation:float 3s ease-out infinite both}
+@keyframes float{from{opacity:0;transform:translateY(20px)}30%{opacity:1}to{opacity:0;transform:translateY(-70px)}}
+.vsvg .unroll{transform-origin:center;animation:unroll 1s ease-out both}
+@keyframes unroll{from{transform:scaleX(.05)}to{transform:none}}
+.vsvg .sail{animation:sail 6s ease-in-out .3s both}
+@keyframes sail{from{transform:translateX(-40px)}to{transform:translateX(200px)}}
+.vsvg .beam{opacity:0;animation:beam 1.2s ease-out 4.6s forwards}
+@keyframes beam{to{opacity:1}}
+.vsvg .burst{transform-origin:center;animation:burst 1.8s ease-out infinite both}
+@keyframes burst{from{opacity:0;transform:scale(.1)}30%{opacity:1}to{opacity:0;transform:scale(1.4)}}
+.vsvg .slideR{animation:slideR .7s ease-out both}
+@keyframes slideR{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+.vsvg .slideL{animation:slideL .7s ease-out both}
+@keyframes slideL{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.vsvg .flyin{animation:flyin .7s ease-out both}
+.vsvg .flip{transform-origin:center;animation:flip .6s ease-out both}
+@keyframes flip{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
+.vsvg .spin2{animation:spin 14s linear infinite}
+
 .sync{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--c2);box-shadow:0 0 8px var(--c2);animation:blink 2.4s infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -255,7 +316,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const DAY = 864e5;
 let DB = null, UID = 'local', SAMPLE = null, TTS = null, DICT = null, IMG_OK = false;
 const CLAUDE_URL = 'https://claude.ai/artifact/KCqG4nYs4w8fXHGWyCxfaG';
-if ('speechSynthesis' in window) TTS = { speak: text => new Promise((res, rej) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'he-IL'; const v = speechSynthesis.getVoices().find(x => /^he/i.test(x.lang)); if (v) u.voice = v; u.onend = res; u.onerror = () => rej({ code: 'error' }); speechSynthesis.speak(u); } catch (e) { rej({ code: 'error' }); } }) };
+if ('speechSynthesis' in window) TTS = { speak: text => new Promise((res, rej) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'he-IL'; const v = speechSynthesis.getVoices().find(x => /^he/i.test(x.lang)); if (v) u.voice = v; u.onend = res; u.onerror = () => rej({ code: 'error' }); speechSynthesis.speak(u); } catch (e) { rej({ code: 'error' }); } }), stop: () => { try { speechSynthesis.cancel(); } catch (e) { } } };
 let tests = [], userSets = [], tasks = [], syncInfo = null, prog = {}, meta = { days: {} }, loaded = false, failed = '', view = { k: 'home' };
 let sound = true; try { sound = localStorage.getItem('qz_snd') !== '0'; } catch (e) { }
 
@@ -283,7 +344,9 @@ function clean(id, d, user) {
   const qs = cleanQs(d.questions);
   if (!qs.length || !parseD(d.date)) return null;
   const summary = (Array.isArray(d.summary) ? d.summary : []).filter(x => x && typeof x.h === 'string' && typeof x.b === 'string').slice(0, 12).map(x => ({ h: x.h.slice(0, 40), b: x.b.slice(0, 1500) }));
-  return { id, user: !!user, subject: String(d.subject || 'מבחן').slice(0, 30), title: String(d.title || '').slice(0, 60), date: String(d.date).slice(0, 10), emoji: typeof d.emoji === 'string' ? d.emoji.slice(0, 4) : '📝', note: typeof d.note === 'string' ? d.note : '', questions: qs, summary };
+  const strs = (a, n, m) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, m));
+  const video = (Array.isArray(d.video) ? d.video : []).filter(x => x && typeof x.k === 'string' && typeof x.say === 'string').slice(0, 30).map(x => ({ k: x.k.slice(0, 12), h: String(x.h || '').slice(0, 40), say: x.say.slice(0, 1900), pts: strs(x.pts, 6, 40), steps: Array.isArray(x.steps) ? strs(x.steps, 8, 16) : undefined, cards: Array.isArray(x.cards) ? strs(x.cards, 4, 36) : undefined, words: Array.isArray(x.words) ? x.words.filter(w => Array.isArray(w) && w.length === 2).slice(0, 14).map(w => [String(w[0]).slice(0, 16), String(w[1]).slice(0, 20)]) : undefined }));
+  return { id, user: !!user, subject: String(d.subject || 'מבחן').slice(0, 30), title: String(d.title || '').slice(0, 60), date: String(d.date).slice(0, 10), emoji: typeof d.emoji === 'string' ? d.emoji.slice(0, 4) : '📝', note: typeof d.note === 'string' ? d.note : '', questions: qs, summary, video };
 }
 function cleanTask(id, d) {
   if (!d || typeof d !== 'object' || id.startsWith('_') || d.done || d.source === 'ofek') return null;
@@ -412,7 +475,7 @@ function backBar(title) {
   $('bk').onclick = goBack;
   if (SITE && history.state !== 'sub') history.pushState('sub', '');
 }
-function goBack() { if (view.k === 'round') return pauseRound(); stopGalaxy(); home(); }
+function goBack() { if (view.k === 'round') return pauseRound(); if (view.k === 'video') { view.playing = false; vStopVoice(); } stopGalaxy(); home(); }
 addEventListener('popstate', () => { if (view.k !== 'home') goBack(); });
 const RKEY = 'ax_round';
 function saveRound() {
@@ -437,7 +500,7 @@ function tryResume() { if (resumedOnce || !loaded) return; resumedOnce = true; c
 
 /* ---------- nav ---------- */
 function setNav(v) { document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
-document.querySelectorAll('#dock button').forEach(b => b.onclick = () => { stopGalaxy(); if (view.k === 'round') clearTimers(); ({ home, galaxy, ai: () => aiView(), scan: scanView })[b.dataset.v](); window.scrollTo(0, 0); });
+document.querySelectorAll('#dock button').forEach(b => b.onclick = () => { stopGalaxy(); if (view.k === 'round') clearTimers(); if (view.k === 'video') { view.playing = false; vStopVoice(); clearTimers(); } ({ home, galaxy, ai: () => aiView(), scan: scanView })[b.dataset.v](); window.scrollTo(0, 0); });
 function setAlert() { const hot = upcoming().some(t => daysTo(t.date) <= 2) || tasks.some(x => x.kind === 'exam' && x.due && daysTo(x.due) >= 0 && daysTo(x.due) <= 2); document.body.classList.toggle('alert', hot && view.k !== 'round'); }
 function setSync() {
   const el = $('sync'); if (!el) return;
@@ -471,7 +534,7 @@ function home() {
       <div class="greet">${hi}</div>
       <div class="next">${!loaded ? (failed ? esc(failed) : 'טוען נתונים…') : first ? `המבחן הקרוב: <b>${esc(first.subject)}</b> ${rel(daysTo(first.date))}` : 'אין מבחנים קרובים 🎉'}</div>
       <div class="streak"><div class="flame">${si.n}<small>ימים ברצף</small></div><div class="week">${wk.join('')}</div></div>
-      <div class="row">${up.length ? `<button class="b" id="mission">${si.doneToday ? '▶ סבב בונוס' : '▶ משימת היום · 7 שאלות'}</button>` : `<button class="b" data-nav="scan">📸 סרוק חומר לתרגול</button>`}${up.filter(t => t.summary.length).slice(0, 1).map(t => `<button class="b gh" data-sum="${esc(t.id)}">📄 סיכום ${esc(t.subject)}</button>`).join('')}</div>
+      <div class="row">${up.length ? `<button class="b" id="mission">${si.doneToday ? '▶ סבב בונוס' : '▶ משימת היום · 7 שאלות'}</button>` : `<button class="b" data-nav="scan">📸 סרוק חומר לתרגול</button>`}${up.filter(t => t.video.length).slice(0, 1).map(t => `<button class="b gh" data-vid="${esc(t.id)}">🎬 סרטון ${esc(t.subject)}</button>`).join('')}${up.filter(t => t.summary.length).slice(0, 1).map(t => `<button class="b gh" data-sum="${esc(t.id)}">📄 סיכום ${esc(t.subject)}</button>`).join('')}</div>
     </div></section>`;
   if (hotEx) out += `<div class="alertb"><div><b>מצב התראה</b><div>${esc(hotEx.title)} ${rel(daysTo(hotEx.due))}</div></div><div class="cd" id="cd"></div>${hotEx.test ? `<div class="row" style="margin:0">${hotEx.test.summary.length ? `<button class="b gh sm" data-sum="${esc(hotEx.test.id)}">📄 סיכום</button>` : ''}<button class="b hot sm" data-boss="${esc(hotEx.test.id)}">🐉 קרב בוס</button></div>` : ''}</div>`;
   let pushAsked = false; try { pushAsked = localStorage.getItem('axiom_push_sent') === '1' || localStorage.getItem('axiom_push_no') === '1'; } catch (e) { }
@@ -493,7 +556,7 @@ function home() {
           <div class="ln"><span>אם תעצור עכשיו</span><div class="tr"><i style="width:${f.stop}%"></i></div><b>${f.stop}</b></div>
           <div class="ln up"><span>עם 7 דק' ביום</span><div class="tr"><i style="width:${f.go}%"></i></div><b>${f.go}</b></div></div>
         ${t.note ? `<div class="note">💡 ${esc(t.note)}</div>` : ''}
-        <div class="row">${t.summary.length ? `<button class="b gh sm" data-sum="${esc(t.id)}">📄 סיכום</button>` : ''}<button class="b gh sm" data-go="${esc(t.id)}">▶ 10 שאלות</button><button class="b ${d <= 2 ? 'hot' : 'gh'} sm" data-boss="${esc(t.id)}">🐉 קרב בוס${boss ? ' · שיא ' + Math.round(boss.best * 100) + '%' : ''}</button>${mis ? `<button class="b gh sm" data-mis="${esc(t.id)}">🔁 טעויות (${mis})</button>` : ''}</div></section>`;
+        <div class="row">${t.video.length ? `<button class="b gh sm" data-vid="${esc(t.id)}">🎬 סרטון</button>` : ''}${t.summary.length ? `<button class="b gh sm" data-sum="${esc(t.id)}">📄 סיכום</button>` : ''}<button class="b gh sm" data-go="${esc(t.id)}">▶ 10 שאלות</button><button class="b ${d <= 2 ? 'hot' : 'gh'} sm" data-boss="${esc(t.id)}">🐉 קרב בוס${boss ? ' · שיא ' + Math.round(boss.best * 100) + '%' : ''}</button>${mis ? `<button class="b gh sm" data-mis="${esc(t.id)}">🔁 טעויות (${mis})</button>` : ''}</div></section>`;
     });
   }
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
@@ -513,6 +576,7 @@ function home() {
   app.querySelectorAll('[data-mis]').forEach(b => b.onclick = () => startTest(b.dataset.mis, 'mis'));
   app.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => bossIntro(b.dataset.boss));
   app.querySelectorAll('[data-sum]').forEach(b => b.onclick = () => summaryView(b.dataset.sum));
+  app.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => videoView(b.dataset.vid));
   app.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => scanView());
   if (hotEx) { const end = +parseD(hotEx.due) + 8 * 3600e3; const tick = () => { const el = $('cd'); if (!el || view.k !== 'home') return clearInterval(cdT); const ms = Math.max(0, end - Date.now()); el.textContent = String(Math.floor(ms / 3600e3)).padStart(2, '0') + ':' + String(Math.floor(ms / 6e4) % 60).padStart(2, '0') + ':' + String(Math.floor(ms / 1e3) % 60).padStart(2, '0'); }; clearInterval(cdT); cdT = setInterval(tick, 1000); tick(); }
 }
@@ -580,8 +644,10 @@ function summaryView(tid) {
   stopGalaxy(); clearTimers(); view = { k: 'summary' }; setNav('home'); setAlert();
   const line = l => { const m = /^([^:=]{1,28}?)\s*([:=])\s+(.+)$/.exec(l); return m ? `<li><b>${esc(m[1])}${m[2] === ':' ? ':' : ' ='}</b> ${esc(m[3])}</li>` : `<li>${esc(l)}</li>`; };
   app.innerHTML = `<div class="qtop"><button class="x" id="sback" aria-label="חזרה">→</button><div><div class="lbl">סיכום · ${esc(t.subject)}</div><h2>${esc(t.emoji)} ${esc(t.title)}</h2></div></div>
+    ${t.video.length ? `<button class="b" id="svid" style="width:100%;margin-bottom:4px">🎬 סרטון הסבר · ${Math.max(1, Math.round(t.video.reduce((a, v) => a + v.say.length, 0) / 13.5 / 60))} דקות</button>` : ''}
     ${t.summary.map((s, i) => `<section class="pn sum"><div class="sh"><h3>${esc(s.h)}</h3>${TTS ? `<button class="say" data-say="${i}" aria-label="הקרא">🔊</button>` : ''}</div><ul>${s.b.split('\n').map(x => x.trim()).filter(Boolean).map(line).join('')}</ul></section>`).join('')}
     <section class="pn end"><div class="small">קראת? עכשיו נבדוק כמה נכנס לראש.</div><div class="row" style="justify-content:center"><button class="b hot" id="sboss">🐉 קרב בוס</button><button class="b gh" id="sgo">▶ 10 שאלות</button></div></section>`;
+  { const sv = $('svid'); if (sv) sv.onclick = () => videoView(t.id); }
   $('sback').onclick = goBack; if (SITE && history.state !== 'sub') history.pushState('sub', '');
   $('sboss').onclick = () => bossIntro(t.id);
   $('sgo').onclick = () => startTest(t.id, 'test');
@@ -777,6 +843,96 @@ function galaxy() {
     $('s1').onclick = () => { stopGalaxy(); startTopic(n.t.id, n.name); };
     const s3 = $('s3'); if (s3) s3.onclick = () => { stopGalaxy(); aiView(`תסביר לי בקצרה את הנושא "${n.name}" ב${n.t.subject} (${n.t.title}), ותשאל אותי שאלה אחת לבדוק שהבנתי.`); };
   }
+}
+
+/* ---------- VIDEO (animated explainer, narrated by the built-in voice) ---------- */
+const VSV = (inner, sky) => `<svg class="vsvg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky ? sky[0] : '#061229'}"/><stop offset="1" stop-color="${sky ? sky[1] : '#0d2a4a'}"/></linearGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#40e8ff" stop-opacity=".55"/><stop offset="1" stop-color="#40e8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gGold"><stop offset="0" stop-color="#ffc94a" stop-opacity=".7"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3b66"/><stop offset="1" stop-color="#041528"/></linearGradient>
+</defs><rect width="360" height="300" fill="url(#gSky)"/>${inner}</svg>`;
+const vStars = n => Array.from({ length: n }, (_, i) => { const x = (i * 97) % 360, y = (i * 53) % 150, r = (i % 3) * .5 + .6; return `<circle class="tw" style="animation-delay:${(i % 7) * .4}s" cx="${x}" cy="${y}" r="${r}" fill="#dff6ff"/>`; }).join('');
+const vSea = (y = 222) => `<g class="waves"><path d="M-40 ${y} q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V300 H-40Z" fill="url(#gSea)"/><path class="w2" d="M-40 ${y + 12} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#40e8ff" stroke-opacity=".35" stroke-width="2"/></g>`;
+const vTower = (x = 250) => `<g><ellipse cx="${x}" cy="226" rx="70" ry="14" fill="#173a2c"/><rect x="${x - 50}" y="180" width="100" height="46" rx="6" fill="#2a3a55" stroke="#4d6a92"/><path d="M${x - 50} 180 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8" fill="#2a3a55" stroke="#4d6a92"/><rect x="${x - 18}" y="70" width="36" height="112" fill="#33476b" stroke="#5c7aa6"/><path d="M${x - 24} 72 L${x} 40 L${x + 24} 72Z" fill="#ff6b8a"/><rect class="win" x="${x - 7}" y="95" width="14" height="18" rx="7" fill="#ffd86b"/><rect class="win" style="animation-delay:.8s" x="${x - 7}" y="135" width="14" height="18" rx="7" fill="#ffd86b"/></g>`;
+const vPerson = (x, y, s, col, crown) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-34" r="9" fill="${col}"/><path d="M-14 12 Q-12 -22 0 -24 Q12 -22 14 12Z" fill="${col}"/>${crown ? '<path d="M-9 -43 l3 -8 l3 6 l3 -8 l3 6 l3 -8 l3 12Z" fill="#ffc94a"/>' : ''}</g>`;
+const vEagle = `<g class="eagle"><path d="M0 0 C-18 -14 -40 -12 -56 -2 C-38 -6 -22 0 -10 8 L0 4 L10 8 C22 0 38 -6 56 -2 C40 -12 18 -14 0 0Z" fill="#e9f3ff"/><circle cx="0" cy="2" r="4" fill="#ffc94a"/></g>`;
+const vBones = `<g class="bones" stroke="#f3ead7" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-26 0 H26"/><path d="M-18 0 q0 14 6 18 M-6 0 q0 16 4 20 M6 0 q0 16 -4 20 M18 0 q0 14 -6 18"/><circle cx="32" cy="-2" r="6"/></g>`;
+const vIcon = { eagle: vEagle, ship: `<g><path d="M-26 0 H26 L18 12 H-18Z" fill="#c98b4a"/><path d="M0 0 V-30 M0 -28 L18 -6 H0" stroke="#e9f3ff" stroke-width="2.5" fill="#e9f3ff"/></g>`, snake: `<path d="M-24 8 q8 -16 16 0 t16 0 t16 0" stroke="#7bd88f" stroke-width="5" fill="none" stroke-linecap="round"/>`, heart: `<path d="M0 10 C-22 -6 -12 -22 0 -12 C12 -22 22 -6 0 10Z" fill="#ff5a78"/>` };
+const VSCENE = {
+  title: sc => VSV(`${vStars(40)}<circle cx="180" cy="120" r="90" fill="url(#gGlow)"/><g class="spin2" style="transform-origin:180px 120px"><ellipse cx="180" cy="120" rx="96" ry="30" fill="none" stroke="#6dffc6" stroke-width="3" transform="rotate(-20 180 120)"/></g><path class="draw" d="M180 52 L230 170 M180 52 L130 170 M150 135 H210" stroke="#40e8ff" stroke-width="10" stroke-linecap="round" fill="none"/><circle class="pop" cx="180" cy="110" r="8" fill="#fff"/>`),
+  king: sc => VSV(`${vStars(60)}<circle cx="300" cy="50" r="22" fill="#fff6d8"/><circle cx="300" cy="50" r="50" fill="url(#gGold)"/><polyline class="draw" points="60,40 110,70 150,45 200,80 240,60" fill="none" stroke="#ffc94a" stroke-width="1.5"/>${[[60, 40], [110, 70], [150, 45], [200, 80], [240, 60]].map(([x, y], i) => `<circle class="pop" style="animation-delay:${.4 + i * .3}s" cx="${x}" cy="${y}" r="3.5" fill="#ffc94a"/>`).join('')}<rect y="230" width="360" height="70" fill="#0a1a2e"/><g class="rise">${vPerson(110, 240, 2.1, '#3b5b8c', true)}</g><g class="rise" style="animation-delay:.5s">${vPerson(250, 240, 1.6, '#8b5bb3')}</g><text class="pop" style="animation-delay:2.2s" x="250" y="150" text-anchor="middle" font-size="26">✨</text>`),
+  tower: sc => VSV(`${vStars(25)}${vTower(240)}${vSea()}<g class="pop" style="animation-delay:1.2s"><rect x="150" y="160" width="26" height="22" rx="4" fill="#ffc94a"/><path d="M155 160 v-8 a8 8 0 0 1 16 0 v8" fill="none" stroke="#ffc94a" stroke-width="4"/></g>${Array.from({ length: 14 }, (_, i) => `<circle class="blink" style="animation-delay:${i * .15}s" cx="${197 + i * 6.8}" cy="176" r="2.2" fill="#ff8aa1"/>`).join('')}<text class="pop" style="animation-delay:2s" x="70" y="120" text-anchor="middle" font-size="30" fill="#ffc94a" font-weight="700">70</text><text class="pop" style="animation-delay:2.2s" x="70" y="140" text-anchor="middle" font-size="12" fill="#cfe6ff" direction="rtl">סריסים</text>`),
+  eagle: sc => VSV(`${Array.from({ length: 34 }, (_, i) => `<line class="rain" style="animation-delay:${(i % 9) * .13}s" x1="${(i * 41) % 360}" y1="-20" x2="${(i * 41) % 360 - 8}" y2="0" stroke="#9fd8ff" stroke-opacity=".5" stroke-width="1.4"/>`).join('')}${vTower(285)}${vSea(236)}<g class="lift"><g transform="translate(0 0)">${vEagle}</g><g transform="translate(0 30)">${vBones}</g></g>`, ['#0b1426', '#1d3350']),
+  princess: sc => VSV(`<rect x="40" y="40" width="280" height="200" rx="14" fill="#1b2140" stroke="#3a4a7a"/><path d="M220 70 a40 40 0 0 1 80 0 v80 h-80Z" fill="#0e3a66" stroke="#5c7aa6"/>${vStars(8).replace(/cy="(\d+)"/g, (m, y) => `cy="${40 + (+y % 70)}"`)}<rect y="240" width="360" height="60" fill="#120f24"/>${vPerson(130, 238, 1.8, '#8b5bb3')}${vPerson(190, 238, 1.6, '#3b8c7a')}${[0, 1, 2, 3].map(i => `<path class="float" style="animation-delay:${i * .7}s" d="M${150 + i * 12} 150 c-6 -6 -2 -12 4 -8 c6 -4 10 2 4 8 l-4 4Z" fill="#ff5a78"/>`).join('')}`),
+  ketuba: sc => VSV(`${vStars(30)}<g class="unroll"><rect x="80" y="110" width="200" height="130" rx="6" fill="#f1e4c4"/><rect x="72" y="104" width="12" height="142" rx="6" fill="#d6b47a"/><rect x="276" y="104" width="12" height="142" rx="6" fill="#d6b47a"/></g>${[0, 1, 2, 3, 4].map(i => `<path class="draw" style="animation-delay:${.8 + i * .35}s" d="M260 ${132 + i * 20} q-20 -6 -40 0 t-40 0 t-40 0" stroke="#b3122b" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}${[100, 180, 260].map((x, i) => `<g class="pop" style="animation-delay:${2.4 + i * .3}s"><circle cx="${x}" cy="60" r="20" fill="url(#gGold)"/><path d="M${x} 52 l-16 -8 q8 14 16 16 q8 -2 16 -16Z" fill="#fff6d8"/><circle cx="${x}" cy="62" r="5" fill="#fff"/></g>`).join('')}`),
+  ship: sc => VSV(`${vStars(20)}${vTower(275)}${vSea(230)}<g class="sail"><g transform="translate(0 222) scale(1.4)">${vIcon.ship}</g></g><g class="beam"><path d="M262 135 L340 300 H180Z" fill="#ffd86b" fill-opacity=".22"/></g><text class="pop" style="animation-delay:3.2s" x="90" y="100" text-anchor="middle" font-size="40">❗</text>`),
+  wedding: sc => VSV(`${vStars(30)}<path d="M0 230 V190 h30 v-20 h20 v20 h40 v-40 l20 -20 l20 20 v40 h30 v-30 a24 24 0 0 1 48 0 v30 h40 v-26 h20 v26 h40 v-16 h20 v16 h32 V230Z" fill="#c9a86a"/><rect y="230" width="360" height="70" fill="#3a2c1a"/>${[[70, 70, '#ffc94a'], [180, 50, '#ff5a78'], [290, 80, '#40e8ff'], [130, 110, '#6dffc6'], [240, 105, '#ffc94a']].map(([x, y, c], i) => `<g class="burst" style="animation-delay:${i * .45}s">${Array.from({ length: 10 }, (_, k) => `<line x1="${x}" y1="${y}" x2="${x + Math.cos(k * .63) * 22}" y2="${y + Math.sin(k * .63) * 22}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`).join('')}</g>`).join('')}<text class="pop" style="animation-delay:1.5s" x="180" y="275" text-anchor="middle" font-size="26" fill="#fff6d8" font-weight="700" direction="rtl">7 ימים</text>`),
+  steps: sc => { const st = sc.steps || []; const n = st.length || 1; return VSV(`<path class="draw" d="M330 250 L180 60 L30 250" fill="none" stroke="#40e8ff" stroke-opacity=".5" stroke-width="3"/>${st.map((s, i) => { const f = i / (n - 1 || 1), x = 330 - f * 300, y = f <= .5 ? 250 - (f / .5) * 190 : 60 + ((f - .5) / .5) * 190; return `<g class="pop" style="animation-delay:${sc._d ? sc._d[i] : i * .8}s"><circle cx="${x}" cy="${y}" r="9" fill="${i === Math.floor(n / 2) ? '#ff5a78' : '#40e8ff'}"/><text x="${x}" y="${y + (y < 120 ? -16 : 24)}" text-anchor="middle" font-size="12.5" fill="#e6f6ff" direction="rtl" font-weight="700">${esc(s)}</text></g>`; }).join('')}`); },
+  problem: sc => VSV(`${vStars(20)}<g class="slideR"><rect x="200" y="70" width="140" height="150" rx="16" fill="#3a1424" stroke="#ff5a78"/><text x="270" y="105" text-anchor="middle" font-size="18" fill="#ff8aa1" font-weight="700" direction="rtl">בעיה</text><text x="270" y="150" text-anchor="middle" font-size="40">🏰</text><text x="270" y="195" text-anchor="middle" font-size="11.5" fill="#ffd6de" direction="rtl">לשנות את הגורל</text></g><text class="pop" style="animation-delay:1.8s" x="180" y="152" text-anchor="middle" font-size="22" fill="#ffc94a">←</text><g class="slideL" style="animation-delay:2.4s"><rect x="20" y="70" width="140" height="150" rx="16" fill="#0f3326" stroke="#6dffc6"/><text x="90" y="105" text-anchor="middle" font-size="18" fill="#6dffc6" font-weight="700" direction="rtl">פתרון</text><g transform="translate(90 150) scale(1.1)">${vEagle}</g><text x="90" y="195" text-anchor="middle" font-size="11.5" fill="#d6ffee" direction="rtl">נס · יד ה'</text></g>`),
+  verse: sc => VSV(`${vStars(30)}${[['eagle', 'דרך נשר בשמיים', 'הנער מגיע עם הנשר', 1], ['snake', 'דרך נחש עלי צור', 'לא מופיע ישירות', .35], ['ship', 'דרך אנייה בלב ים', 'שלמה מגיע באנייה', 1], ['heart', 'דרך גבר בעלמה', 'האהבה ביניהם', 1]].map(([k, a, b, op], i) => { const x = i % 2 ? 90 : 270, y = i < 2 ? 85 : 205; return `<g class="pop" style="animation-delay:${sc._d ? sc._d[i] : 1 + i}s;opacity:${op}"><rect x="${x - 82}" y="${y - 55}" width="164" height="105" rx="14" fill="#0d2240" stroke="#40e8ff" stroke-opacity=".45"/><g transform="translate(${x} ${y - 18}) scale(.8)">${vIcon[k]}</g><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="12.5" fill="#ffc94a" font-weight="700" direction="rtl">${a}</text><text x="${x}" y="${y + 36}" text-anchor="middle" font-size="11" fill="#cfe6ff" direction="rtl">${b}</text></g>`; }).join('')}`),
+  allegory: sc => VSV(`${vStars(25)}${[['🧑', 'הנער', 'עם ישראל'], ['👧', 'הנערה', 'ארץ ישראל'], ['🧱', 'החומות', 'מי שמפריד ביניהם']].map(([e, a, b], i) => { const y = 70 + i * 80; return `<g class="slideR" style="animation-delay:${sc._d ? sc._d[i] : i}s"><text x="315" y="${y + 10}" text-anchor="middle" font-size="30">${e}</text><text x="255" y="${y + 8}" text-anchor="middle" font-size="15" fill="#e6f6ff" font-weight="700" direction="rtl">${a}</text></g><path class="draw" style="animation-delay:${(sc._d ? sc._d[i] : i) + .4}s" d="M210 ${y + 3} H150" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"/><text class="pop" style="animation-delay:${(sc._d ? sc._d[i] : i) + .5}s" x="150" y="${y + 9}" font-size="16" fill="#ffc94a">◀</text><g class="slideL" style="animation-delay:${(sc._d ? sc._d[i] : i) + .7}s"><rect x="14" y="${y - 20}" width="126" height="40" rx="12" fill="#0f3326" stroke="#6dffc6"/><text x="77" y="${y + 6}" text-anchor="middle" font-size="13" fill="#6dffc6" font-weight="700" direction="rtl">${b}</text></g>`; }).join('')}`),
+  cards: sc => VSV(`${vStars(30)}${(sc.cards || []).map((c, i) => `<g class="flyin" style="animation-delay:${sc._d ? sc._d[i] : i * .9}s"><rect x="30" y="${28 + i * 64}" width="300" height="52" rx="14" fill="#0d2240" stroke="${['#40e8ff', '#ff5a78', '#ffc94a', '#6dffc6'][i % 4]}"/><text x="310" y="${60 + i * 64}" text-anchor="end" font-size="14" fill="#e6f6ff" font-weight="700" direction="rtl">${esc(c)}</text></g>`).join('')}`),
+  words: sc => { const w = sc.words || []; return VSV(`${vStars(20)}${w.map(([a, b], i) => { const col = i % 2, row = Math.floor(i / 2), x = col ? 92 : 268, y = 24 + row * 38; return `<g class="flip" style="animation-delay:${sc._d ? sc._d[i] : i * .6}s"><rect x="${x - 84}" y="${y}" width="168" height="31" rx="9" fill="#0d2240" stroke="#40e8ff" stroke-opacity=".4"/><text x="${x + 76}" y="${y + 20}" text-anchor="end" font-size="11.5" direction="rtl"><tspan fill="#ffc94a" font-weight="700">${esc(a)}</tspan><tspan fill="#e6f6ff"> = ${esc(b)}</tspan></text></g>`; }).join('')}`); },
+  outro: sc => VSV(`${vStars(50)}<circle cx="180" cy="130" r="100" fill="url(#gGlow)"/><text class="pop" x="180" y="150" text-anchor="middle" font-size="70">🐉</text><text class="pop" style="animation-delay:.8s" x="180" y="215" text-anchor="middle" font-size="22" fill="#ffc94a" font-weight="700" direction="rtl">בהצלחה מחר!</text>`)
+};
+const vEst = s => Math.max(3, String(s).length / 13.5) * 1000;
+function vDelays(sc, items) {
+  const say = sc.say || '', est = vEst(say) / 1000;
+  return items.map((it, i) => { const key = String(Array.isArray(it) ? it[0] : it).split(/[ :=·,]/).filter(Boolean)[0] || ''; const at = key ? say.indexOf(key) : -1; return Math.max(.3, (at >= 0 ? at / say.length : (i + .5) / items.length) * est - .2); });
+}
+let vTok = 0;
+function videoView(tid, start) {
+  const t = allTests().find(x => x.id === tid); if (!t || !t.video.length) return home();
+  stopGalaxy(); clearTimers(); view = { k: 'video', t, i: start || 0, playing: false }; setNav('home'); document.body.classList.remove('alert');
+  app.innerHTML = `<div class="vwrap"><div class="vtitle" id="vtt"></div><div class="vstage" id="vst"></div><div class="vpts" id="vpt"></div>
+    <div class="vbar" id="vbar">${t.video.map((_, i) => `<button data-vi="${i}" aria-label="פרק ${i + 1}"><i></i></button>`).join('')}</div>
+    <div class="vctl"><button class="ib" id="vprev" aria-label="הקודם">→</button><button class="b vplay" id="vplay">▶ הפעל</button><button class="ib" id="vnext" aria-label="הבא">←</button></div>
+    <div class="vcap" id="vcap" dir="rtl"></div></div>`;
+  backBar('🎬 ' + t.title);
+  $('vplay').onclick = () => view.playing ? vPause() : vPlay();
+  $('vnext').onclick = () => vJump(view.i + 1);
+  $('vprev').onclick = () => vJump(view.i - 1);
+  app.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => vJump(+b.dataset.vi));
+  vShow(view.i);
+}
+function vShow(i) {
+  const v = view; if (v.k !== 'video') return; const sc = v.t.video[i]; if (!sc) return;
+  v.i = i;
+  const items = sc.steps || sc.cards || sc.words || sc.pts || (sc.k === 'verse' ? [['נשר'], ['נחש'], ['אנייה'], ['גבר']] : sc.k === 'allegory' ? [['הנער'], ['הנערה'], ['החומות']] : []);
+  const scx = Object.assign({}, sc, { _d: vDelays(sc, items) });
+  const fn = VSCENE[sc.k] || VSCENE.cards;
+  $('vst').innerHTML = `<div class="vscene">${fn(scx)}<div class="vnum">${i + 1}/${v.t.video.length}</div></div>`;
+  $('vtt').innerHTML = `<span>${esc(sc.h || '')}</span>`;
+  $('vpt').innerHTML = (sc.pts || []).map((p, k) => `<span style="animation-delay:${scx._d[k]}s">${esc(p)}</span>`).join('');
+  app.querySelectorAll('[data-vi]').forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('on', k === i); const bar = b.querySelector('i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = k === i && v.playing ? `vfill ${vEst(sc.say)}ms linear forwards` : ''; });
+  const sents = String(sc.say || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+  $('vcap').innerHTML = sents.map((s, k) => `<span data-s="${k}">${esc(s)} </span>`).join('');
+  clearInterval(v.capT);
+  if (v.playing) { const t0 = Date.now(), total = vEst(sc.say), lens = sents.map(s => s.length), sum = lens.reduce((a, b) => a + b, 0) || 1;
+    v.capT = setInterval(() => { const f = (Date.now() - t0) / total; let acc = 0, cur = 0; for (let k = 0; k < lens.length; k++) { acc += lens[k] / sum; if (f < acc) { cur = k; break; } cur = k; } app.querySelectorAll('#vcap [data-s]').forEach((e, k) => e.classList.toggle('cur', k === cur)); }, 200); timers.push(v.capT); }
+}
+async function vPlay() {
+  const v = view; if (v.k !== 'video') return;
+  v.playing = true; $('vplay').textContent = '⏸ עצור'; const tok = ++vTok;
+  while (view === v && v.playing && v.i < v.t.video.length) {
+    vShow(v.i); const sc = v.t.video[v.i], wait = new Promise(r => setTimeout(r, vEst(sc.say)));
+    if (TTS) { try { await Promise.race([TTS.speak(sc.say, { voice: 'glassy', language: 'he' }), new Promise(r => setTimeout(r, vEst(sc.say) * 1.8 + 3000))]); } catch (e) { if (tok !== vTok) return; await wait; } }
+    else await wait;
+    if (tok !== vTok || view !== v || !v.playing) return;
+    await new Promise(r => setTimeout(r, 650));
+    if (tok !== vTok) return;
+    v.i++;
+  }
+  if (view === v && v.i >= v.t.video.length) vEnd();
+}
+function vStopVoice() { vTok++; try { TTS && TTS.stop && TTS.stop(); } catch (e) { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
+function vPause() { const v = view; v.playing = false; vStopVoice(); clearInterval(v.capT); const b = $('vplay'); if (b) b.textContent = '▶ המשך'; vShow(v.i); }
+function vJump(i) { const v = view; if (v.k !== 'video') return; i = Math.max(0, Math.min(v.t.video.length - 1, i)); const was = v.playing; vStopVoice(); v.playing = false; v.i = i; vShow(i); if (was) vPlay(); }
+function vEnd() {
+  const v = view; v.playing = false; vStopVoice(); beep('win'); burst();
+  app.querySelector('.vctl').innerHTML = `<button class="b hot" id="vboss">🐉 קרב בוס</button><button class="b gh" id="vagain">↻ שוב</button>`;
+  $('vboss').onclick = () => bossIntro(v.t.id); $('vagain').onclick = () => { v.i = 0; videoView(v.t.id); };
 }
 
 /* ---------- AI COPILOT ---------- */
