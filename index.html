@@ -190,6 +190,8 @@ body:has(.vwrap.fs.idle) .spk{opacity:0;pointer-events:none}
 @keyframes msmk{0%{opacity:0;transform:translate(0,0) scale(.5)}30%{opacity:.6}100%{opacity:0;transform:translate(0,-26px) scale(1.6)}}
 .mv .eyeg{animation:meyeg 1.4s ease-in-out infinite}
 @keyframes meyeg{50%{opacity:.45}}
+.mv .sn{animation:msn 4s linear infinite}
+@keyframes msn{from{transform:translate(0,0)}to{transform:translate(-20px,340px)}}
 .mv .conf{animation:mconf 3s linear infinite}
 @keyframes mconf{from{transform:translateY(0) rotate(0)}to{transform:translateY(330px) rotate(540deg)}}
 .msub{position:absolute;left:50%;bottom:5.2%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;font:700 clamp(12px,3.9cqw,26px)/1.35 var(--f);color:rgba(255,255,255,.5);text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85);background:rgba(2,6,15,.55);padding:.22em .6em;border-radius:.5em;opacity:0;transition:opacity .35s;pointer-events:none}
@@ -486,7 +488,7 @@ function clean(id, d, user) {
   if (!qs.length || !parseD(d.date)) return null;
   const summary = (Array.isArray(d.summary) ? d.summary : []).filter(x => x && typeof x.h === 'string' && typeof x.b === 'string').slice(0, 12).map(x => ({ h: x.h.slice(0, 40), b: x.b.slice(0, 1500) }));
   const strs = (a, n, m) => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, m));
-  const video = (Array.isArray(d.video) ? d.video : []).filter(x => x && typeof x.k === 'string' && typeof x.say === 'string').slice(0, 30).map(x => ({ k: x.k.slice(0, 12), h: String(x.h || '').slice(0, 40), say: x.say.slice(0, 1900), pts: strs(x.pts, 6, 40), steps: Array.isArray(x.steps) ? strs(x.steps, 8, 16) : undefined, cards: Array.isArray(x.cards) ? strs(x.cards, 4, 36) : undefined, words: Array.isArray(x.words) ? x.words.filter(w => Array.isArray(w) && w.length === 2).slice(0, 14).map(w => [String(w[0]).slice(0, 16), String(w[1]).slice(0, 20)]) : undefined }));
+  const video = (Array.isArray(d.video) ? d.video : []).filter(x => x && typeof x.k === 'string' && typeof x.say === 'string').slice(0, 30).map(x => ({ k: x.k.slice(0, 12), h: String(x.h || '').slice(0, 40), say: x.say.slice(0, 1900), pts: strs(x.pts, 6, 40), steps: Array.isArray(x.steps) ? strs(x.steps, 8, 16) : undefined, cards: Array.isArray(x.cards) ? strs(x.cards, 6, 80) : undefined, words: Array.isArray(x.words) ? x.words.filter(w => Array.isArray(w) && w.length === 2).slice(0, 14).map(w => [String(w[0]).slice(0, 24), String(w[1]).slice(0, 30)]) : undefined }));
   return { id, user: !!user, subject: String(d.subject || 'מבחן').slice(0, 30), title: String(d.title || '').slice(0, 60), date: String(d.date).slice(0, 10), emoji: typeof d.emoji === 'string' ? d.emoji.slice(0, 4) : '📝', note: typeof d.note === 'string' ? d.note : '', questions: qs, summary, video };
 }
 function cleanTask(id, d) {
@@ -1081,6 +1083,7 @@ const mBubble = (w, h, txt, size = 10.5, tail = 1) => `<g><rect x="${-w / 2}" y=
 const mBadge = (icon, title, sub, w = 132, col = '#40e8ff') => `<g><rect x="${-w / 2}" y="-21" width="${w}" height="42" rx="13" fill="rgba(6,16,34,.9)" stroke="${col}" stroke-width="1.2"/><text x="${-w / 2 + 20}" y="7" text-anchor="middle" font-size="18">${icon}</text>${mT(12, sub ? -2 : 4.5, title, 11.5, '#fff', 800)}${sub ? mT(12, 12, sub, 8.5, '#9fd8ff', 500) : ''}</g>`;
 const mLabel = (txt, col = '#40e8ff', size = 12) => { const w = String(txt).length * size * .56 + 22; return `<g><rect x="${-w / 2}" y="${-size}" width="${w}" height="${size * 1.9}" rx="${size * .95}" fill="rgba(4,12,28,.88)" stroke="${col}"/>${mT(0, size * .35, txt, size, '#fff', 700)}</g>`; };
 const mRain = () => Array.from({ length: 80 }, (_, k) => { const x = (k * 37) % 700 - 170, y = (k * 53) % 140 - 60; return `<line class="rd" style="animation-delay:${((k % 11) * .05).toFixed(2)}s" x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 15}" stroke="#a9d8ff" stroke-opacity=".55" stroke-width="1.2"/>`; }).join('');
+const mSnow = () => Array.from({ length: 60 }, (_, k) => `<circle class="sn" style="animation-delay:${((k % 12) * .35).toFixed(2)}s;animation-duration:${(3 + (k % 5) * .6).toFixed(1)}s" cx="${(k * 43) % 700 - 170}" cy="${-10 - (k * 29) % 60}" r="${1.2 + (k % 3) * .6}" fill="#fff" opacity=".85"/>`).join('');
 const mZz = (x, y) => [0, 1, 2].map(k => `<text class="zz" style="animation-delay:${k * .8}s" x="${x + k * 5}" y="${y - k * 5}" font-size="${9 + k * 2}" font-weight="800" fill="#cfe6ff">z</text>`).join('');
 const mQuill = () => `<circle r="22" fill="url(#mGlow)"/><rect x="-16" y="-8" width="24" height="18" rx="2" fill="url(#mPar)"/><path d="M-12 -2 h14 M-12 3 h10" stroke="#8a6a3a" stroke-width="1.2"/><path d="M14 -16 Q4 -6 0 8 Q10 0 16 -14Z" fill="#fff" stroke="#cfd8e3" stroke-width=".8"/>`;
 const mSign = txt => `<path d="M0 0 V-34" stroke="#6b4a2a" stroke-width="3"/><path d="M-22 -44 H18 L26 -36 L18 -28 H-22Z" fill="#c9a46a" stroke="#6b4a2a"/>${mT(0, -32, txt, 11, '#3d2614', 800)}`;
@@ -1184,6 +1187,33 @@ MV.title = {
         tags.map((t, k) => mG('t' + k, 'e pop', mP(pos[k][0], pos[k][1], `<rect x="-33" y="-12" width="66" height="23" rx="11.5" fill="rgba(8,24,52,.9)" stroke="${cols[k % 4]}"/>${mT(0, 4, t, 10, '#e6f6ff', 600)}`))).join('') };
   },
   cues: () => [[0, q => q.cam(180, 150, 1, 5)], [0, q => q.in('ttl')], ['ביאליק', q => q.in('auth')], ['העלילה', q => q.in('t0')], ['הדמויות', q => q.in('t1')], ['המבנה', q => q.in('t2')], ['שם היצירה', q => q.in('t3')], ['האלגוריה', q => q.in('t4')], ['המסרים', q => q.in('t5')], ['והמילים', q => q.in('t6')]]
+};
+MV.genre = {
+  sky: 'n', cam0: [180, 130, 1.15],
+  art: () => ({ bg: mStars(80, 260),
+    main: mG('gm1', 'e pop', mP(262, 92, `<rect x="-80" y="-50" width="160" height="100" rx="16" fill="url(#mCard)" stroke="#b98cff" stroke-width="1.4"/><text y="-12" text-anchor="middle" font-size="24">🧚</text>${mT(0, 14, 'מעשייה', 16, '#fff', 800)}${mT(0, 32, 'דמיון: פיות, ענקים, חיות מדברות', 8.4, '#cdb8ff', 500)}`)) +
+      mG('gm1x', 'e fade', mP(262, 92, `<rect x="-80" y="-50" width="160" height="100" rx="16" fill="rgba(2,6,15,.62)"/>`)) +
+      mG('gm2', 'e pop', mP(98, 92, `<rect x="-80" y="-50" width="160" height="100" rx="16" fill="url(#mCard)" stroke="#ffc94a" stroke-width="1.4"/><text y="-12" text-anchor="middle" font-size="24">✨</text>${mT(0, 14, 'אגדה', 16, '#fff', 800)}${mT(0, 32, 'מאמינים שקרה: ניסים, מוסר, מקרא', 8.4, '#ffe9a8', 500)}`)) +
+      mG('gm2v', 'e pop', mP(170, 46, `<circle r="13" fill="#2fd27a"/><path d="M-5.5 0 L-1.5 4 L6 -4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`)) +
+      [['📅', '1929', 'ביאליק כתב'], ['📜', 'אגדה תלמודית', 'עיבוד'], ['📖', "משלי ל'", 'מקור השם']].map(([i, t, st], k) => mG('gb' + k, 'e up', mP(292 - k * 112, 170, mBadge(i, t, st, 104, '#40e8ff')))).join('') +
+      mG('gmt', 'e up', mP(180, 200, mT(0, 0, 'מוטיבים = רעיונות שחוזרים', 10, '#9fd8ff', 700))) +
+      [['🦅'], ['🐍'], ['⛵'], ['❤️']].map(([i], k) => mG('gmo' + k, 'e pop', mP(267 - k * 58, 228, `<circle r="16" fill="rgba(8,24,52,.92)" stroke="#6dffc6"/><text y="6" text-anchor="middle" font-size="15">${i}</text>`))).join('') }),
+  cues: () => [[0, q => q.cam(180, 150, 1, 2.4)], ['מעשייה היא', q => q.in('gm1')], ['אגדה היא', q => q.in('gm2')], ['היא אגדה', q => q.in('gm1x', 'gm2v')], ['1929', q => q.in('gb0')], ['מהתלמוד', q => q.in('gb1')], ['משלי', q => q.in('gb2')], ['והמוטיבים', q => q.in('gmt')], ['נשר', q => q.in('gmo0')], ['נחש', q => q.in('gmo1')], ['אנייה', q => q.in('gmo2')], ['ואהבה', q => q.in('gmo3')]]
+};
+MV.journey = {
+  sky: 'y', cam0: [300, 196, 1.45],
+  art: () => { const items = [['🦯', 'מקל וגוף', 'יצא בלי כלום'], ['🎵', 'הלך ושר', 'רוח טובה'], ['🦗', 'החגב', ''], ['🐦', 'הציפור', ''], ['🐾', 'שפן הסלע', ''], ['🪨', 'אבן לכרית', 'ישן על האדמה'], ['💬', 'לקח ומשל', 'שמר בלבו'], ['❄️', 'החורף', 'כוחו עזב']], xs = [302, 218, 134, 50];
+    return { bg: mStars(60, 130) + mSun(70, 56) + mMoon(300, 50) + mCloud(110, 70, .9) + mCloud(280, 46, .7) + mHillsFar(212),
+      main: mHills(240, 1) + mRoad() + mP(330, 256, mG('jw', 'mvg', mG('jb', 'e fade', aBoy()) + mG('jn', 'e fade', [0, 1, 2].map(k => `<text class="zz" style="animation-delay:${k * .7}s" x="${10 + k * 4}" y="${-72 - k * 4}" font-size="12" fill="#ffe14a">♪</text>`).join('')) + mG('jz', 'e fade', mZz(10, -60)))) +
+        items.map(([i, t, st], k) => mG('j' + k, 'e pop', mP(xs[k % 4], 62 + Math.floor(k / 4) * 48, mBadge(i, t, st, 84, ['#40e8ff', '#6dffc6', '#ffc94a', '#ff8aa1'][k % 4])))).join(''),
+      fx: mG('snow', 'e fade', mSnow()) }; },
+  cues: () => [[0, q => { q.in('jb'); q.cam(250, 196, 1.2, 2.4); }], ['בלי כלום', q => { q.in('j0'); q.walk('jw', -60, 0, 2.6); }], ['הלך ושר', q => { q.in('j1', 'jn'); q.walk('jw', -120, 0, 2.8); q.cam(200, 190, 1.15, 2.8); }], ['מהחגב', q => { q.out('jn'); q.in('j2'); q.walk('jw', -160, 0, 1.6); }], ['מהציפור', q => q.in('j3')], ['ומשפן הסלע', q => { q.in('j4'); q.walk('jw', -200, 0, 1.6); }], ['בלילות', q => { q.sky('n'); q.in('j5', 'jz'); }], ['לקח ומשל', q => { q.sky('y'); q.out('jz'); q.in('j6'); q.walk('jw', -250, 0, 2.2); q.cam(160, 186, 1.1, 2.2); }], ['בחורף', q => { q.sky('s'); q.in('snow', 'j7'); q.add('jb', 'shiver'); }]]
+};
+MV.facts = {
+  sky: 'n', cam0: [180, 150, 1.06],
+  art: sc => { const cs = (sc.cards || []).slice(0, 5).map(c => String(c).split('|')), cols = ['#40e8ff', '#6dffc6', '#ffc94a', '#ff8aa1', '#b98cff'];
+    return { bg: mStars(80, 260), main: cs.map(([ic, t, st], k) => mP(180, 146, mG('fm' + k, 'mvg', mG('f' + k, 'e pop', `<rect x="-142" y="-72" width="284" height="144" rx="18" fill="url(#mCard)" stroke="${cols[k % 5]}" stroke-width="1.6"/><circle cy="-30" r="34" fill="url(#mGlow)" opacity=".35"/><text y="-16" text-anchor="middle" font-size="34">${ic || ''}</text>${mT(0, 22, t || '', 17, '#fff', 800)}${st ? mT2(0, 46, st, 11, '#9fd8ff', 34, 500) : ''}`)))).join('') }; },
+  cues: (sc, lines, starts) => { const n = Math.min(5, (sc.cards || []).length), off = lines.length > n ? 1 : 0, xs = [306, 243, 180, 117, 54]; return Array.from({ length: n }, (_, k) => [starts[Math.min(k + off, starts.length - 1)] || 0, q => { for (let j = 0; j < k; j++) q.mv('fm' + j, xs[j] - 180, 44 - 146, 1.1, .22); q.in('f' + k); }]); }
 };
 MV.king = {
   sky: 'n', cam0: [150, 178, 1.8],
@@ -1295,7 +1325,7 @@ MV.steps = {
   sky: 'n', cam0: [180, 150, 1],
   init: q => { q.mv('clw', 0, 0, 0); },
   art: sc => { const P6 = [[316, 222], [270, 176], [226, 130], [180, 86], [112, 156], [44, 222]], st = sc.steps || []; const say = sc.say || '';
-    const desc = st.map(s => { const m = say.match(new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*([^.]+)\\.')); return m ? m[1].trim() : ''; });
+    const desc = st.map(s => { const m = say.match(new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*([^.]+)\\.')); return m ? m[1].split(',')[0].trim() : ''; });
     return { bg: mStars(80, 260),
       main: `<path d="M-280 236 L${P6.map(p => p.join(' ')).join(' L')} L640 236 V540 H-280Z" fill="#0f2a4a" opacity=".55"/><path id="m-path" class="draw" d="M${P6.map(p => p.join(' ')).join(' L')}" stroke="url(#mGold)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
         P6.map(([x, y], k) => k < st.length ? mG('p' + k, 'e pop', mP(x, y, `<circle r="${k === 3 ? 9 : 6.5}" fill="${['#40e8ff', '#ff5a78', '#ffc94a', '#ffe14a', '#6dffc6', '#b98cff'][k]}"/><circle r="16" fill="url(#mGlow)" opacity=".7"/>`)) + mG('l' + k, 'e up', mP(k === 0 ? x - 70 : k === 5 ? x + 70 : x, k === 3 ? y - 36 : (k === 0 || k === 5) ? y + 6 : y - 34, `<rect x="${-Math.max(st[k].length * 6.8, desc[k].length * 4.8) / 2 - 8}" y="-20" width="${Math.max(st[k].length * 6.8, desc[k].length * 4.8) + 16}" height="32" rx="9" fill="rgba(3,10,26,.82)"/>` + mT(0, -6, st[k], 12, '#fff', 800) + mT(0, 7, desc[k], 8.5, '#9fd8ff', 500))) : '').join('') +
@@ -1324,24 +1354,26 @@ MV.verse = {
         pan('p1', 268, 76, 'דרך נשר בשמיים', 'הנער מגיע עם הנשר', `<rect x="-80" y="-60" width="160" height="120" fill="url(#mSkY)"/>${mP(0, -12, aEagle(), .5)}`) +
         pan('p2', 92, 76, 'דרך נחש עלי צור', 'לא מופיע בסיפור', `<rect x="-80" y="-60" width="160" height="120" fill="#33404f"/><path d="M-50 22 Q-30 -20 10 -14 Q44 -10 54 22Z" fill="#6b7686"/><path d="M-30 -4 q8 -12 16 0 t16 0 t16 0" stroke="#7bd88f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="-6" r="3" fill="#7bd88f"/>`, 1) +
         pan('p3', 268, 192, 'דרך אנייה בלב ים', 'שלמה מגיע באנייה', `<rect x="-80" y="-60" width="160" height="120" fill="url(#mSkY)"/>${mP(-180, -150, mSea(150, 1))}${mP(0, 6, aShip(), .7)}`) +
-        pan('p4', 92, 192, 'דרך גבר בעלמה', 'האהבה בין הנער לבת', `<rect x="-80" y="-60" width="160" height="120" fill="#3a1e40"/>${mP(-16, 22, mG('', 'dressed', aBoy()), .62)}${mP(16, 22, aPrincess(), .6)}${mP(0, -34, `<g class="pul">${mHeart(.8)}</g>`)}`) };
+        pan('p4', 92, 192, 'דרך גבר בעלמה', 'האהבה בין הנער לבת', `<rect x="-80" y="-60" width="160" height="120" fill="#3a1e40"/>${mP(-16, 22, mG('', 'dressed', aBoy()), .62)}${mP(16, 22, aPrincess(), .6)}${mP(0, -34, `<g class="pul">${mHeart(.8)}</g>`)}`) +
+        mG('vm', 'e pop', mP(180, 134, `<rect x="-150" y="-32" width="300" height="64" rx="16" fill="rgba(4,10,24,.95)" stroke="#ff5a78" stroke-width="1.6"/>${mT(0, -8, 'והכי קשה להבין:', 11, '#ff9fb2', 700)}${mT(0, 16, 'איך גבר זוכה בליבה של אישה ❤️', 15, '#fff', 800)}`)) };
   },
-  cues: () => [[0, q => q.in('n34')], ['מפסוק בספר משלי', q => { q.out('n34'); q.in('bk'); }], ['דרך נשר', q => { q.out('bk'); q.in('p1'); }], ['דרך נחש', q => q.in('p2')], ['דרך אנייה', q => q.in('p3')], ['ודרך גבר', q => q.in('p4')]]
+  cues: () => [[0, q => q.in('n34')], ['מפסוק בספר משלי', q => { q.out('n34'); q.in('bk'); }], ['דרך נשר', q => { q.out('bk'); q.in('p1'); }], ['דרך נחש', q => q.in('p2')], ['דרך אנייה', q => q.in('p3')], ['ודרך גבר', q => q.in('p4')], ['והכי קשה', q => q.in('vm')]]
 };
 MV.allegory = {
   sky: 'd', cam0: [180, 150, 1.1],
-  init: q => { q.mv('ly2', 0, 0, 0); },
+  init: q => { q.mv('ly2', 0, 0, 0); q.mv('eglA', 0, 0, 0); },
   art: () => ({ bg: mStars(30, 80) + mHillsFar(214),
     main: mHills(246, 1) +
       mG('land', 'e fade', `<path d="M-60 246 Q20 196 120 236 V250 H-60Z" fill="#4f9a5a"/><g transform="translate(40 244)"><path d="M0 0 Q-2 -16 2 -30" stroke="#6b4a2a" stroke-width="4" fill="none"/><ellipse cx="0" cy="-38" rx="22" ry="14" fill="#6f8f4a"/><ellipse cx="-10" cy="-32" rx="12" ry="8" fill="#7da454"/></g>`) +
       mP(270, 256, mG('boyw', 'mvg', mG('boyA', 'e fade dressed', aBoy()))) + mP(90, 256, mG('prinw', 'mvg', mG('prinA', 'e fade', aPrincess()))) +
-      mG('lbl1', 'e up', mP(276, 150, mLabel('עם ישראל', '#40e8ff', 12))) + mG('lbl2', 'e up', mP(84, 150, mLabel('ארץ ישראל', '#6dffc6', 12))) +
+      mG('lbl1', 'e up', mP(276, 150, mLabel('היהודי בגלות', '#40e8ff', 12))) + mG('lbl2', 'e up', mP(84, 150, mLabel('ארץ ישראל', '#6dffc6', 12))) +
       mG('wallA', 'e grow', `<g class="blks">${Array.from({ length: 12 }, (_, k) => { const c = k % 3, r = Math.floor(k / 3); return `<rect class="blk" style="transition-delay:${(k * .06).toFixed(2)}s" x="${152 + c * 19}" y="${236 - (r + 1) * 28}" width="18" height="27" fill="url(#mStone)" stroke="#1b2540" stroke-opacity=".5"/>`; }).join('')}</g><path class="crack" d="M180 128 L174 150 L186 170 L176 196 L184 220" stroke="#ffe9a8" stroke-width="2" fill="none"/>`) +
       mG('gdsA', 'e fade', [162, 198].map(x => mP(x, 124, mG('', 'gm', aGuard()), 1.05)).join('')) +
+      mG('zion', 'e pop', mP(180, 92, mBadge('🏡', 'ציונות', 'שיבת העם לארץ ישראל', 150, '#6dffc6'))) + mP(-60, 60, mG('eglA', 'mvg', mG('eglAi', 'e fade', mP(0, 0, aEagle(), .5)))) +
       mG('hA', 'e pop', mP(180, 150, `<circle r="40" fill="url(#mGG)"/><g class="pul">${mHeart(1.6)}</g>`)) +
-      mG('ly1', 'e pop', mP(180, 84, `<rect x="-96" y="-36" width="192" height="72" rx="14" fill="url(#mCard)" stroke="#40e8ff"/>${mT(0, -14, '📖 הסיפור', 14, '#fff', 800)}${mT(0, 10, 'שלמה, הנער ובת המלך', 11, '#9fd8ff', 500)}`)) +
-      mP(180, 84, mG('ly2', 'mvg', mG('ly2i', 'e fade', `<rect x="-96" y="-36" width="192" height="72" rx="14" fill="#2a1446" stroke="#ffc94a"/>${mT(0, -14, '✨ הרובד הסמלי', 14, '#ffe9a8', 800)}${mT(0, 10, 'עם, ארץ וחומות', 11, '#ffd9a0', 500)}`))) }),
-  cues: () => [[0, q => q.in('ly1')], ['רובד סמלי', q => { q.in('ly2i'); q.mv('ly2', 0, 82, 1.2); }], ['הנער הוא', q => { q.out('ly1', 'ly2i'); q.in('boyA', 'lbl1'); }], ['הנערה היא', q => q.in('prinA', 'land', 'lbl2')], ['והחומות', q => q.in('wallA')], ['והשומרים', q => q.in('gdsA')], ['שום חומה', q => { q.add('wallA', 'cracked'); q.flash(); }], ['את החיבור', q => { q.add('wallA', 'fall'); q.out('gdsA', 'lbl1', 'lbl2'); q.walk('boyw', -64, 0, 1.6); q.walk('prinw', 62, 0, 1.6); q.later(1200, () => q.in('hA')); }]]
+      mG('ly1', 'e pop', mP(180, 84, `<rect x="-96" y="-36" width="192" height="72" rx="14" fill="url(#mCard)" stroke="#40e8ff"/>${mT(0, -12, '👁️ הרובד הגלוי', 14, '#fff', 800)}${mT(0, 12, 'נערה כלואה ונער עני מתאהבים', 10.5, '#9fd8ff', 500)}`)) +
+      mP(180, 84, mG('ly2', 'mvg', mG('ly2i', 'e fade', `<rect x="-96" y="-36" width="192" height="72" rx="14" fill="#2a1446" stroke="#ffc94a"/>${mT(0, -12, '🔍 הרובד הסמוי', 14, '#ffe9a8', 800)}${mT(0, 12, 'המסר שמסתתר · כמה פירושים', 10.5, '#ffd9a0', 500)}`))) }),
+  cues: () => [['הרובד הגלוי', q => q.in('ly1')], ['הרובד הסמוי', q => { q.in('ly2i'); q.mv('ly2', 0, 82, 1.2); }], ['אלגוריה לאומית', q => { q.out('ly1', 'ly2i'); q.in('zion'); }], ['הנער העני הוא', q => { q.out('zion'); q.in('boyA', 'lbl1'); }], ['הנערה הכלואה היא', q => q.in('prinA', 'land', 'lbl2')], ['החומות והשומרים', q => q.in('wallA', 'gdsA')], ['לא ראויה', q => q.add('wallA', 'cracked')], ['ייעד אותם', q => { q.flash(); q.add('wallA', 'fall'); q.out('gdsA', 'lbl1', 'lbl2'); q.walk('boyw', -64, 0, 1.6); q.walk('prinw', 62, 0, 1.6); }], ['על כנפי נשרים', q => { q.in('eglAi', 'hA'); q.mv('eglA', 480, -30, 3.2, 1, 'linear'); }]]
 };
 MV.cards = {
   sky: 'n', cam0: [180, 150, 1.08],
@@ -1360,8 +1392,8 @@ MV.words = {
   sky: 'n', cam0: [180, 150, 1.05],
   art: sc => { const w = sc.words || []; return { bg: mStars(80, 260),
     main: mG('wt', 'e pop', mP(180, 112, `<circle r="60" fill="url(#mGlow)" opacity=".4"/>${mT(0, 8, '📖 מילים למבחן', 22, '#fff', 800, 'filter="url(#mTG)"')}`)) +
-      w.map(([a, b], k) => mG('w' + k, 'e pop', mP(180, 104, `<rect x="-128" y="-50" width="256" height="100" rx="18" fill="url(#mCard)" stroke="#ffc94a" stroke-width="1.6"/>${mT(0, -8, a, 26, '#ffc94a', 900)}${mG('m' + k, 'e up', mT(0, 28, b, 16, '#e6f6ff', 600))}`))).join('') +
-      w.map(([a], k) => { const r = Math.floor(k / 7), c = k % 7; return mG('t' + k, 'e pop', mP(324 - c * 48, 192 + r * 36, `<rect x="-22" y="-14" width="44" height="28" rx="7" fill="rgba(8,24,52,.92)" stroke="#40e8ff" stroke-opacity=".6"/>${mT(0, 3.5, a, a.length > 6 ? 7.2 : 8.6, '#ffc94a', 700)}`)); }).join('') }; },
+      w.map(([a, b], k) => mG('w' + k, 'e pop', mP(180, 100, `<rect x="-132" y="-50" width="264" height="100" rx="18" fill="url(#mCard)" stroke="#ffc94a" stroke-width="1.6"/>${mT(0, -8, a, Math.min(26, 240 / (a.length * .56)).toFixed(1), '#ffc94a', 900)}${mG('m' + k, 'e up', mT(0, 28, b, Math.min(16, 244 / (b.length * .56)).toFixed(1), '#e6f6ff', 600))}`))).join('') +
+      w.map(([a], k) => { const wide = w.length <= 12, cols = wide ? 4 : 7, r = Math.floor(k / cols), c = k % cols, tw = wide ? 80 : 44, th = wide ? 22 : 28, x = wide ? 306 - c * 84 : 324 - c * 48, y = wide ? 176 + r * 26 : 192 + r * 36; return mG('t' + k, 'e pop', mP(x, y, `<rect x="${-tw / 2}" y="${-th / 2}" width="${tw}" height="${th}" rx="7" fill="rgba(8,24,52,.92)" stroke="#40e8ff" stroke-opacity=".6"/>${mT(0, 3.3, a, Math.min(wide ? 9.5 : 8.6, (tw - 6) / (a.length * .55)).toFixed(1), '#ffc94a', 700)}`)); }).join('') }; },
   cues: sc => { const w = sc.words || [], say = sc.say || ''; let p = 0; const out = []; w.forEach(([a], k) => { let i = say.indexOf(a, p); if (i < 0) i = p; p = i + a.length; out.push([i, q => { q.out('wt'); if (k > 0) { q.out('w' + (k - 1)); q.in('t' + (k - 1)); } q.in('w' + k); }]); out.push([i + a.length + 1, q => q.in('m' + k)]); }); out.push([say.length - 2, q => q.later(1600, () => { q.out('w' + (w.length - 1)); q.in('t' + (w.length - 1)); })]); return out; }
 };
 MV.outro = {
