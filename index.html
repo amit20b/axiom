@@ -201,6 +201,9 @@ body:has(.vwrap.fs.idle) .spk{opacity:0;pointer-events:none}
 .vwrap.fs .vcap{display:none}
 .vpts span{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s;animation:none}
 .vpts span.on{opacity:1;transform:none}
+
+.vfsb{position:absolute;right:10px;bottom:10px;z-index:5;width:42px;height:42px;border-radius:12px;background:rgba(3,8,20,.62);border:1px solid rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+.vwrap.fs .vfsb{display:none}
 .vcap .cur{color:var(--ink);background:rgba(64,232,255,.1);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @keyframes vin{from{opacity:0;transform:scale(1.06);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
@@ -1431,7 +1434,13 @@ function vFit() {
   set('lbT', { x: x - 5, y: y - 5, width: w + 10, height: b + 5 }); set('lbB', { x: x - 5, y: y + h - b, width: w + 10, height: b + 5 });
 }
 addEventListener('resize', () => { if (view && view.k === 'video') vFit(); });
-let vIdleT = 0;
+let vIdleT = 0, vLand = null, vAutoFs = false;
+function vOrient() {
+  const land = innerWidth > innerHeight && innerHeight < 600 && matchMedia('(pointer: coarse)').matches; if (land === vLand) return; vLand = land;
+  if (!view || view.k !== 'video') return; const w = app.querySelector('.vwrap'); if (!w) return; const fs = w.classList.contains('fs');
+  if (land && !fs) { vAutoFs = true; vFull(true); } else if (!land && fs && vAutoFs) { vAutoFs = false; vFull(false); }
+}
+addEventListener('resize', () => setTimeout(vOrient, 120)); addEventListener('orientationchange', () => setTimeout(vOrient, 350));
 function vWake() { const w = app.querySelector('.vwrap.fs'); if (!w) return; w.classList.remove('idle'); clearTimeout(vIdleT); vIdleT = setTimeout(() => { const x = app.querySelector('.vwrap.fs'); if (x && view.playing) x.classList.add('idle'); }, 2600); }
 document.addEventListener('mousemove', () => { if (app.querySelector('.vwrap.fs')) vWake(); }, { passive: true });
 document.addEventListener('pointerdown', () => { const w = app.querySelector('.vwrap.fs'); if (!w) return; w.dataset.wasIdle = w.classList.contains('idle') ? '1' : '0'; vWake(); }, { capture: true, passive: true });
@@ -1440,7 +1449,8 @@ function vShow(i, live) {
   const v = view; if (v.k !== 'video') return; const sc = v.t.video[i]; if (!sc) return;
   v.i = i; vClearCues();
   const def = MV[sc.k] || MV.cards, lines = vLines(sc.say), art = (() => { try { return def.art(sc); } catch (e) { return { main: '' }; } })();
-  $('vst').innerHTML = `<div class="vscene"><svg class="mv sk-${def.sky || 'n'}" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${MDEFS}${MSKY}<g id="m-bg" class="mcam">${art.bg || ''}</g><g id="m-cam" class="mcam">${art.main || ''}</g>${art.fx || ''}<rect id="m-flash" class="mflash" width="360" height="300" fill="#fff"/><rect id="m-vig" width="360" height="300" fill="url(#mVig)" pointer-events="none"/><rect id="m-lbT" x="-10" y="-10" width="380" height="22" fill="#000"/><rect id="m-lbB" x="-10" y="288" width="380" height="22" fill="#000"/></svg><div class="msub" id="msub" dir="rtl"></div><div class="vnum">${i + 1}/${v.t.video.length}</div></div>`;
+  $('vst').innerHTML = `<div class="vscene"><svg class="mv sk-${def.sky || 'n'}" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${MDEFS}${MSKY}<g id="m-bg" class="mcam">${art.bg || ''}</g><g id="m-cam" class="mcam">${art.main || ''}</g>${art.fx || ''}<rect id="m-flash" class="mflash" width="360" height="300" fill="#fff"/><rect id="m-vig" width="360" height="300" fill="url(#mVig)" pointer-events="none"/><rect id="m-lbT" x="-10" y="-10" width="380" height="22" fill="#000"/><rect id="m-lbB" x="-10" y="288" width="380" height="22" fill="#000"/></svg><div class="msub" id="msub" dir="rtl"></div><div class="vnum">${i + 1}/${v.t.video.length}</div><button class="vfsb" id="vfsb" aria-label="מסך מלא">${FS_ON}</button></div>`;
+  $('vfsb').onclick = e => { e.stopPropagation(); vFull(); };
   $('vtt').innerHTML = `<span>${esc(sc.h || '')}</span>`;
   $('vpt').innerHTML = (sc.pts || []).map((p, k) => `<span data-p="${k}">${esc(p)}</span>`).join('');
   app.querySelectorAll('[data-vi]').forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('on', k === i); const bar = b.querySelector('i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = k === i && live ? `vfill ${vEst(sc.say)}ms linear forwards` : ''; });
@@ -1513,6 +1523,7 @@ function videoView(tid, start) {
   app.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => vJump(+b.dataset.vi));
   $('vst').onclick = () => { const w = app.querySelector('.vwrap.fs'); if (!w || w.dataset.wasIdle === '1') return; if (view.playing) vPause(); else { try { TTS && TTS.unlock && TTS.unlock(); } catch (e) { } vPlay(); } };
   vShow(view.i);
+  vLand = null; vOrient();
 }
 async function vPlay() {
   const v = view; if (v.k !== 'video') return;
