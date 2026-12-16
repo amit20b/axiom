@@ -1401,9 +1401,9 @@ MV.outro = {
   art: () => ({ bg: mStars(90, 260) + mG('fwO', 'e fade', mFw(60, 60, '#ffc94a', 0) + mFw(300, 50, '#40e8ff', .6) + mFw(180, 40, '#ff5a78', 1.2) + mFw(250, 110, '#6dffc6', 1.8) + mFw(110, 120, '#b98cff', 2.3)),
     main: mHills(250, 0) + mG('done', 'e pop', mP(180, 92, mBadge('✅', 'עברת על הכול', '', 150, '#6dffc6'))) +
       mG('drg', 'e up', mP(180, 236, aDragon(), .95)) +
-      mG('gl', 'e pop', mP(180, 150, `<rect x="-128" y="-30" width="256" height="60" rx="20" fill="rgba(6,14,32,.9)" stroke="#ffc94a" stroke-width="1.6"/>${mT(0, 11, 'בהצלחה מחר!', 30, '#ffe9a8', 900, 'filter="url(#mTG)"')}`)),
+      mG('gl', 'e pop', mP(180, 150, `<rect x="-128" y="-30" width="256" height="60" rx="20" fill="rgba(6,14,32,.9)" stroke="#ffc94a" stroke-width="1.6"/>${mT(0, 11, 'בהצלחה במבחן!', 30, '#ffe9a8', 900, 'filter="url(#mTG)"')}`)),
     fx: mG('confO', 'e fade', mConfetti()) }),
-  cues: () => [[0, q => q.in('done', 'fwO')], ['קרב הבוס', q => { q.out('done'); q.in('drg'); q.flash(); q.cam(180, 170, 1.25, 1.2); }], ['בהצלחה מחר', q => { q.in('gl', 'confO'); q.cam(180, 150, 1, 1.2); }]]
+  cues: () => [[0, q => q.in('done', 'fwO')], ['קרב הבוס', q => { q.out('done'); q.in('drg'); q.flash(); q.cam(180, 170, 1.25, 1.2); }], ['בהצלחה', q => { q.in('gl', 'confO'); q.cam(180, 150, 1, 1.2); }]]
 };
 
 /* stage + clock */
