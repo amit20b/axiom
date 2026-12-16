@@ -206,6 +206,51 @@ body:has(.vwrap.fs.idle) .spk{opacity:0;pointer-events:none}
 .vwrap.fs .vfsb{display:none}
 .vnote{margin:10px auto 0;max-width:520px;text-align:center;font-size:14px;line-height:1.45;color:#ffd9a0;background:rgba(40,20,0,.45);border:1px solid rgba(255,201,74,.35);border-radius:12px;padding:8px 12px}
 .vwrap.fs .vnote{position:absolute;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));z-index:5;margin:0;width:max-content;max-width:86%}
+/* SCI-CSS-BEGIN */
+.mv .rise,.mv .flm,.mv .fdim,.mv .shine,.mv .crum,.mv .melt,.mv .cake,.mv .neon,.mv .stn{transform-box:fill-box}
+.mv .ptc rect{fill:#1a2c4f;stroke:#3a5a8a;stroke-width:.5;transition:fill .8s,opacity .8s,stroke .8s}
+.mv .ptc text{transition:opacity .8s,fill .8s}
+.mv .ptab.shm .ptc.met rect{fill:#2f6fd8}
+.mv .ptab.shm .ptc.non rect{fill:#d9982a}
+.mv .ptab.shm .ptc.mid rect{fill:#6b5d8c}
+.mv .ptab.dim .ptc rect{opacity:.25}
+.mv .ptab.dim .ptc text{opacity:.3}
+.mv .ptab.hrow .p3 rect{fill:#18a6c9;opacity:1;stroke:#fff}
+.mv .ptab.hg1 .g1:not(.z-H) rect{fill:#ff7a3d;opacity:1;stroke:#fff}
+.mv .ptab.hH .z-H rect{fill:#ffc94a;opacity:1;stroke:#fff;stroke-width:1.4}
+.mv .ptab.hHg .z-Hg rect{fill:#e9eef7;opacity:1;stroke:#fff;stroke-width:1.4}
+.mv .ptab.hHg .z-Hg text{fill:#0a1a35}
+.mv .ptab.hrow .p3 text,.mv .ptab.hg1 .g1 text,.mv .ptab.hH .z-H text,.mv .ptab.hHg .z-Hg text{opacity:1}
+.mv .e.growT{transform:scaleY(.02);transform-origin:50% 0;transition:opacity .4s,transform 3.2s ease}
+.mv .rise{animation:mrise 2.2s linear infinite;opacity:0}
+@keyframes mrise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-46px)}}
+.mv .flm{animation:mflm .45s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes mflm{from{transform:scale(1,1)}to{transform:scale(.9,1.1) skewX(3deg)}}
+.mv .fdim{transition:transform 1.1s ease,opacity 1.1s;transform-origin:50% 100%}
+.mv .out .fdim{transform:scale(.12);opacity:.1}
+.mv .liq{transition:fill 2.2s}
+.mv .chg .liq{fill:#ff5a9a}
+.mv .nailb{transition:fill 3.2s}
+.mv .rusty .nailb{fill:#8a4a22}
+.mv .rspot{opacity:0;transition:opacity 3.2s}
+.mv .rusty .rspot{opacity:1}
+.mv .stn{transition:opacity 2.8s}
+.mv .washed .stn{opacity:var(--o)}
+.mv .neon{animation:mneon 3.6s infinite}
+@keyframes mneon{0%,17%,21%,61%,64%,100%{opacity:1}19%,62%{opacity:.3}}
+.mv .shine{animation:mshine 2.6s ease-in-out infinite}
+@keyframes mshine{0%{transform:translateX(-70px)}60%,100%{transform:translateX(80px)}}
+.mv .crum{transition:transform 1.4s cubic-bezier(.5,0,.8,.5),opacity 1.4s}
+.mv .broke .crum{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:.75}
+.mv .bulbg{opacity:0;transition:opacity .6s}
+.mv .lit .bulbg{opacity:1}
+.mv .dash{stroke-dasharray:4 4;animation:mdash 1s linear infinite}
+@keyframes mdash{to{stroke-dashoffset:-16}}
+.mv .melt{transition:transform 2.6s ease,opacity 2.6s;transform-origin:50% 100%}
+.mv .melted .melt{transform:scale(.7,.15);opacity:0}
+.mv .cake{transform-origin:50% 100%;transition:transform 3.2s ease}
+.mv .baked .cake{transform:scaleY(1.55)}
+/* SCI-CSS-END */
 .vcap .cur{color:var(--ink);background:rgba(64,232,255,.1);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @keyframes vin{from{opacity:0;transform:scale(1.06);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
@@ -1411,6 +1456,406 @@ MV.outro = {
     fx: mG('confO', 'e fade', mConfetti()) }),
   cues: () => [[0, q => q.in('done', 'fwO')], ['קרב הבוס', q => { q.out('done'); q.in('drg'); q.flash(); q.cam(180, 170, 1.25, 1.2); }], ['בהצלחה', q => { q.in('gl', 'confO'); q.cam(180, 150, 1, 1.2); }]]
 };
+
+/* SCI-BEGIN: science scenes (matter, life, inquiry) */
+const SC4 = ['#40e8ff', '#6dffc6', '#ffc94a', '#ff8aa1', '#b98cff'];
+const sAtomB = (sym, col = '#40e8ff', r = 13, tc = '#06142c') => `<circle r="${r + 7}" fill="url(#mGlow)" opacity=".35"/><circle r="${r}" fill="${col}" stroke="#fff" stroke-opacity=".55"/><circle cx="${-r * .35}" cy="${-r * .35}" r="${r * .3}" fill="#fff" opacity=".35"/>${mT(0, r * .36, sym, r * (sym.length > 1 ? .8 : .95), tc, 900)}`;
+const sTile = (sym, name, num, col = '#40e8ff', w = 48, h = 62) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="9" fill="url(#mCard)" stroke="${col}" stroke-width="1.6"/>${num != null ? `<text x="${-w / 2 + 6}" y="${-h / 2 + 11}" font-size="8" font-weight="700" fill="#9fd8ff">${num}</text>` : ''}${mT(0, 6, sym, h * .4, col, 900)}${mT(0, h / 2 - 8, name, 9.5, '#fff', 700)}`;
+const sMini = (sym, name, num, col = '#40e8ff', dim) => `<g${dim ? ' opacity=".4"' : ''}><rect x="-34" y="-13" width="68" height="26" rx="6" fill="url(#mCard)" stroke="${col}" stroke-width="1.2"/><text x="-29" y="-4" font-size="6.5" font-weight="700" fill="#9fd8ff">${num}</text><text x="-12" y="6" text-anchor="middle" font-size="14" font-weight="900" fill="${col}">${esc(sym)}</text><text x="14" y="4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${esc(name)}</text></g>`;
+const sStack = (x, y0, head, items, col) => mG('sh', 'e pop', mP(x, y0 - 30, `<circle r="15" fill="${col}"/>${mT(0, 6, head, 16, '#06142c', 900)}<text y="-20" text-anchor="middle" font-size="8" font-weight="700" fill="#cfe6ff">טור</text>`)) + items.map(([s, n, z, dim], k) => mG('st' + k, 'e pop', mP(x, y0 + k * 30, sMini(s, n, z, col, dim)))).join('');
+const sForm = (parts, size, col = '#fff') => { let sh = 0, out = ''; parts.forEach(([s, n]) => { if (s) { out += `<tspan dy="${(-sh).toFixed(1)}">${esc(s)}</tspan>`; sh = 0; } if (n > 1) { const d = size * .22; out += `<tspan font-size="${(size * .55).toFixed(1)}" dy="${(d - sh).toFixed(1)}">${n}</tspan>`; sh = d; } }); return `<text text-anchor="middle" font-size="${size}" font-weight="900" fill="${col}" filter="url(#mTG)" direction="ltr">${out}</text>`; };
+const sArrowR = (x1, x2, y, col = '#ffe9a8') => `<path d="M${x1} ${y} H${x2 - 8}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/><path d="M${x2} ${y} l-10 -6 v12z" fill="${col}"/>`;
+const sPill = (txt, col, size = 10) => { const w = String(txt).length * size * .58 + 18; return `<rect x="${-w / 2}" y="${-size * .95}" width="${w}" height="${size * 1.9}" rx="${size * .95}" fill="${col}"/>${mT(0, size * .35, txt, size, '#06142c', 800)}`; };
+const sBox = (w, h, col, inner) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14" fill="url(#mCard)" stroke="${col}" stroke-width="1.5"/>${inner}`;
+const sFish = (col, stripe = '#1a1a1a') => `<path d="M14 0 L24 -8 L24 8Z" fill="${col}"/><ellipse rx="15" ry="9" fill="${col}"/><path d="M-6 -8.4 Q-4 0 -6 8.4" stroke="${stripe}" stroke-width="2.4" fill="none" opacity=".8"/><circle cx="-9" cy="-2" r="1.8" fill="#111"/><path d="M2 -9 Q6 -14 12 -8" fill="${col}"/>`;
+const PT_SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La'.split(' ');
+const PT_NON = new Set('H He C N O F Ne P S Cl Ar Se Br Kr I Xe Rn'.split(' ')), PT_MID = new Set('B Si Ge As Sb Te At'.split(' '));
+let PT_CELLS = null;
+function ptCells() {
+  if (PT_CELLS) return PT_CELLS; const c = [], push = (z, s, p, g) => c.push({ z, s, p, g });
+  push(1, 'H', 1, 1); push(2, 'He', 1, 18);
+  for (let z = 3; z <= 10; z++) push(z, PT_SYM[z - 1], 2, z <= 4 ? z - 2 : z + 8);
+  for (let z = 11; z <= 18; z++) push(z, PT_SYM[z - 1], 3, z <= 12 ? z - 10 : z);
+  for (let z = 19; z <= 54; z++) push(z, PT_SYM[z - 1], z <= 36 ? 4 : 5, z <= 36 ? z - 18 : z - 36);
+  push(55, 'Cs', 6, 1); push(56, 'Ba', 6, 2); push(57, 'La', 6, 3);
+  'Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn'.split(' ').forEach((s, k) => push(72 + k, s, 6, 4 + k));
+  'Fr Ra Ac Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ').forEach((s, k) => push(k < 3 ? 87 + k : 101 + k, s, 7, k + 1));
+  return (PT_CELLS = c);
+}
+/* periodic table, 18 columns, origin top-left at (9, y0); cell 19 x 17.4 */
+const ptTable = (y0 = 0, nums = true) => ptCells().map(({ z, s, p, g }) => { const x = 9 + (g - 1) * 19, y = y0 + (p - 1) * 17.4, t = PT_NON.has(s) ? 'non' : PT_MID.has(s) ? 'mid' : 'met'; return `<g class="ptc ${t} g${g} p${p} z-${s}"><rect x="${x}" y="${y}" width="18" height="16.4" rx="2.6"/><text x="${x + 9}" y="${y + 11.2}" text-anchor="middle" font-size="7.4" font-weight="800" fill="#e9f3ff">${s}</text></g>`; }).join('') +
+  (nums ? `<g class="ptn">${[[1, '1'], [2, '2'], [13, '3'], [14, '4'], [15, '5'], [16, '6'], [17, '7'], [18, '8']].map(([g, n]) => `<text x="${9 + (g - 1) * 19 + 9}" y="${y0 - 3}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffc94a">${n}</text>`).join('')}</g>` : '');
+
+MV.stitle = {
+  sky: 'n', cam0: [180, 96, 2.2],
+  art: sc => {
+    const orb = [0, 60, 120].map((r, k) => `<g transform="rotate(${r})"><g class="spin" style="animation-duration:${5 + k * 1.3}s"><ellipse rx="62" ry="20" fill="none" stroke="#7ff0ff" stroke-opacity=".55" stroke-width="1.4"/><circle cx="62" cy="0" r="4" fill="#40e8ff"/><circle cx="62" cy="0" r="9" fill="url(#mGlow)"/></g></g>`).join('');
+    return { bg: mStars(90, 300),
+      main: mG('atm', 'e pop', mP(180, 92, `<circle r="70" fill="url(#mGlow)" opacity=".35"/>${orb}<circle r="12" fill="#ff5a78"/><circle cx="-5" cy="-4" r="6" fill="#ff8aa1"/><circle cx="5" cy="4" r="6" fill="#c9d3e6"/><circle cx="4" cy="-5" r="5" fill="#ff5a78"/>`)) +
+        mG('ttl', 'e up', `<text x="180" y="178" text-anchor="middle" font-size="27" font-weight="900" fill="#fff" filter="url(#mTG)">${esc(sc.h || '')}</text>`) +
+        [['⚛️', 'מדעי החומר', 'יסודות · תרכובות'], ['🌿', 'מדעי החיים', 'אקולוגיה · התאמות'], ['🔬', 'אוריינות מדעית', 'ניסוי · גרף']].map(([i, t, s], k) => mG('c' + k, 'e pop', mP(292 - k * 112, 216, mBadge(i, t, s, 108, SC4[k])))).join('') };
+  },
+  cues: () => [[0, q => { q.in('atm'); q.cam(180, 150, 1, 4.5); }], [0, q => q.later(900, () => q.in('ttl'))], ['מדעי החומר', q => q.in('c0')], ['מדעי החיים', q => q.in('c1')], ['ואוריינות', q => q.in('c2')], ['יאללה', q => q.flash()]]
+};
+
+MV.atom = {
+  sky: 'n', cam0: [96, 120, 1.5],
+  art: () => {
+    const nuc = [[-5, -4, '#ff5a78'], [5, 3, '#c9d3e6'], [4, -6, '#ff5a78'], [-4, 6, '#c9d3e6'], [0, 0, '#ff5a78'], [-8, 2, '#c9d3e6'], [8, -1, '#ff5a78']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5.4" fill="${c}" stroke="#000" stroke-opacity=".2"/>`).join('');
+    const orb = [[0, 4.5], [60, 6], [120, 7.4]].map(([r, d]) => `<g transform="rotate(${r})"><ellipse rx="66" ry="22" fill="none" stroke="#7ff0ff" stroke-opacity=".45"/><g class="spin" style="animation-duration:${d}s"><ellipse rx="66" ry="22" fill="none" stroke="none"/><circle cx="66" cy="0" r="4.2" fill="#40e8ff"/><circle cx="66" cy="0" r="10" fill="url(#mGlow)"/></g></g>`).join('');
+    const jar = Array.from({ length: 9 }, (_, k) => `<g transform="translate(${-24 + (k % 3) * 24} ${-8 + Math.floor(k / 3) * 20})">${sAtomB('Au', 'url(#mGold)', 8.5, '#5a3a06')}</g>`).join('');
+    return { bg: mStars(80, 300),
+      main: mG('nuc', 'e pop', mP(96, 126, `<circle r="30" fill="url(#mGG)" opacity=".6"/>${nuc}`)) +
+        mG('orb', 'e fade', mP(96, 126, orb)) +
+        mG('lp', 'e up', mP(96, 172, mLabel('גרעין: פרוטונים (+)', '#ff5a78', 10.5))) +
+        mG('le', 'e up', mP(96, 62, mLabel('אלקטרונים (−) מסביב', '#40e8ff', 10.5))) +
+        mG('jar', 'e pop', mP(268, 78, `<rect x="-50" y="-34" width="100" height="74" rx="14" fill="rgba(8,24,52,.85)" stroke="#ffc94a" stroke-width="1.4"/>${jar}`)) +
+        mG('jl', 'e up', mP(268, 136, mLabel('יסוד = סוג אחד של אטומים', '#ffc94a', 10.5))) +
+        mG('an', 'e up', mP(268, 166, mLabel('מספר אטומי = מספר הפרוטונים', '#6dffc6', 9.4))) +
+        mG('tH', 'e pop', mP(236, 214, sTile('H', 'מימן', 1, '#40e8ff', 50, 58))) +
+        mG('tAu', 'e pop', mP(302, 214, `<rect x="-25" y="-29" width="50" height="58" rx="9" fill="url(#mCard)" stroke="#ffc94a" stroke-width="1.6"/><text id="m-auN" x="-19" y="-17" font-size="9" font-weight="800" fill="#ffe9a8">0</text>${mT(0, 6, 'Au', 23, '#ffc94a', 900)}${mT(0, 21, 'זהב', 9.5, '#fff', 700)}`)) };
+  },
+  cues: () => [[0, q => q.in('nuc')], ['אטומים', q => q.in('orb')], ['גרעין', q => q.in('lp')], ['אלקטרונים', q => q.in('le')], ['יסוד הוא', q => { q.cam(180, 150, 1, 2.2); q.in('jar', 'jl'); }], ['המספר האטומי', q => q.in('an')], ['למימן', q => q.in('tH')], ['79', q => { q.in('tAu'); q.count('auN', 79, 1.4); }]]
+};
+
+MV.symbols = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const E = [['H', 'מימן', 1], ['O', 'חמצן', 8], ['C', 'פחמן', 6], ['N', 'חנקן', 7], ['Cl', 'כלור', 17], ['Ca', 'סידן', 20], ['Na', 'נתרן', 11, 'Natrium'], ['K', 'אשלגן', 19, 'Kalium'], ['Fe', 'ברזל', 26, 'Ferrum'], ['Cu', 'נחושת', 29, 'Cuprum'], ['Au', 'זהב', 79, 'Aurum']];
+    return { bg: mStars(80, 300),
+      main: mG('rule', 'e pop', mP(180, 34, `<rect x="-118" y="-17" width="236" height="34" rx="12" fill="rgba(4,12,28,.9)" stroke="#40e8ff"/>${mT(52, 6, 'C', 20, '#40e8ff', 900)}${mT(66, 6, 'a', 15, '#6dffc6', 900)}${mT(-28, 5, 'אות גדולה + אות קטנה', 12, '#fff', 800)}`)) +
+        E.map(([s, n, z, lat], k) => { const r = k < 6 ? 0 : 1, x = r ? 280 - (k - 6) * 50 : 305 - k * 50, y = r ? 178 : 98, col = k < 6 && k !== 5 ? '#ffc94a' : '#40e8ff'; return mG('s' + k, 'e pop', mP(x, y, sTile(s, n, z, col, 44, 58))) + (lat ? mG('l' + k, 'e up', mP(x, y + 40, mT(0, 0, lat, 8.5, '#cdb8ff', 600, 'font-style="italic"'))) : ''); }).join('') +
+        mG('lat', 'e pop', mP(180, 140, mLabel('מלטינית 🏛️', '#b98cff', 10))) };
+  },
+  cues: () => [[0, q => q.in('rule')], ...['H זה', 'O זה', 'C זה', 'N זה', 'Cl זה', 'Ca זה'].map((k, i) => [k, q => q.in('s' + i)]), ['בלטינית', q => q.in('lat')], ...['Na זה', 'K זה', 'Fe זה', 'Cu זה', 'Au זה'].map((k, i) => [k, q => q.in('s' + (i + 6), 'l' + (i + 6))]), ['לשנן', q => q.flash()]]
+};
+
+MV.ptable = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => ({ bg: mStars(80, 300),
+    main: mG('mend', 'e pop', mP(180, 34, mBadge('🃏', 'מנדלייב · 1869', '63 יסודות על כרטיסים', 160, '#ffc94a'))) +
+      mG('fan', 'e pop', mP(180, 120, [-36, -18, 0, 18, 36].map((r, k) => `<g transform="rotate(${r}) translate(0 -8)"><rect x="-17" y="-60" width="34" height="46" rx="5" fill="#fdf3d6" stroke="#8a5a2b"/>${mT(0, -34, ['Li', 'Na', 'K', 'F', 'Cl'][k], 13, '#5a3a1e', 900)}${mT(0, -21, ['7', '23', '39', '19', '35.5'][k], 7, '#8a5a2b', 700)}</g>`).join(''))) +
+      mG('per', 'e pop', mP(180, 140, mLabel('✨ התכונות חוזרות במחזוריות', '#6dffc6', 11))) +
+      mG('pt', 'e pop ptab', ptTable(104)) +
+      mG('ord', 'e up', mP(142, 120, mLabel('לפי מספר אטומי ←', '#40e8ff', 9.5))) +
+      mG('lrow', 'e up', mP(142, 146, mLabel('שורה = מחזור', '#18c6e9', 10.5))) +
+      mG('lcol', 'e up', mP(84, 72, `${mLabel('טור = משפחה כימית', '#ff7a3d', 10.5)}<path d="M-56 10 Q-66 20 -66 30" stroke="#ff7a3d" stroke-width="1.6" fill="none"/>`)) }),
+  cues: () => [[0, q => q.in('mend')], ['כרטיס', q => q.in('fan')], ['במחזוריות', q => { q.in('per'); q.flash(); }], ['המספר האטומי', q => { q.out('fan', 'per'); q.in('pt', 'ord'); }], ['מחזור', q => { q.out('ord'); q.add('pt', 'dim hrow'); q.in('lrow'); }], ['משפחה כימית', q => { q.rm('pt', 'hrow'); q.add('pt', 'hg1'); q.out('lrow'); q.in('lcol'); }]]
+};
+
+MV.metals = {
+  sky: 'n', cam0: [180, 120, 1.04],
+  art: () => {
+    const bulb = (on) => `<g transform="translate(0 -18)">${on ? '<g class="bulbg"><circle r="22" fill="url(#mGG)"/></g>' : ''}<circle r="9" fill="${on ? '#3a3a2a' : '#2a2f3a'}" stroke="#cfd8e3"/><g class="bulbg"><circle r="8" fill="#fff3b0"/></g><rect x="-4" y="8" width="8" height="6" fill="#9aa6b8"/></g>`;
+    const pieces = [[-14, -6, -26, 30, -40], [0, -10, 2, 40, 25], [14, -4, 28, 34, 60], [-6, 8, -12, 46, -20], [9, 9, 16, 50, 35]].map(([x, y, dx, dy, r]) => `<path class="crum" style="--dx:${dx}px;--dy:${dy}px;--r:${r}deg" d="M${x - 8} ${y} l7 -9 l9 3 l-1 10 l-10 4z" fill="#f0d24a" stroke="#b39420"/>`).join('');
+    return { bg: mStars(80, 300),
+      main: mG('pm', 'e lft', mP(95, 92, `${sBox(160, 128, '#40e8ff', '')}${mT(0, -48, 'מתכת ✨', 15, '#40e8ff', 900)}<clipPath id="mcBar"><rect x="-56" y="-26" width="112" height="22" rx="5"/></clipPath><g clip-path="url(#mcBar)"><rect x="-56" y="-26" width="112" height="22" rx="5" fill="url(#mStoneL)"/><g class="shine"><rect x="-20" y="-30" width="14" height="30" fill="#fff" opacity=".55" transform="skewX(-20)"/></g></g>` +
+          mG('mlit', 'e fade', mP(-30, 36, `<path d="M-24 -6 H24" stroke="#ffc94a" stroke-width="1.4"/><rect x="-30" y="-12" width="12" height="12" rx="2" fill="#6dffc6"/>${mP(20, 0, bulb(1))}`)) + mG('ham', 'e pop', mP(34, 36, `<text y="6" text-anchor="middle" font-size="22">🔨</text>`)))) +
+        mG('pn', 'e rgt', mP(265, 92, `${sBox(160, 128, '#ffc94a', '')}${mT(0, -48, 'אל־מתכת', 15, '#ffc94a', 900)}` + mG('sul', '', mP(0, -14, pieces)) + mG('nlit', 'e fade', mP(-20, 36, `<path d="M-24 -6 H24" stroke="#ffc94a" stroke-width="1.4"/><rect x="-30" y="-12" width="12" height="12" rx="2" fill="#6dffc6"/>${mP(20, 0, bulb(0))}${mT(44, -10, '✗', 16, '#ff5a78', 900)}`)) + mG('sl', 'e up', mP(0, 54, mT(0, 0, 'גפרית: צהובה ושבירה', 9.5, '#ffe9a8', 700))))) +
+        mG('pt', 'e pop ptab', mP(50.4, 166, ptTable(0, false), .72)) +
+        mG('lm', 'e up', mP(118, 156, mLabel('מתכות', '#2f6fd8', 10))) + mG('ln', 'e up', mP(262, 156, mLabel('אל־מתכות', '#d9982a', 10))) +
+        mG('lh', 'e pop', mP(124, 170, mLabel('H = אל־מתכת', '#ffc94a', 8.5))) +
+        mG('lhg', 'e pop', mP(214, 266, mLabel('Hg כספית · נוזל 💧', '#dfe6f2', 8.5))) };
+  },
+  cues: () => [[0, q => {}], ['מתכת היא', q => q.in('pm')], ['מוליכה חשמל', q => { q.in('mlit'); q.add('mlit', 'lit'); }], ['לרקע', q => { q.in('ham'); q.add('ham', 'shk'); }], ['אל־מתכת היא', q => { q.in('pn', 'nlit'); }], ['גפרית', q => { q.in('sl'); q.add('sul', 'broke'); }], ['בטבלה', q => { q.out('pm', 'pn'); q.cam(180, 196, 1.3, 2.2); q.in('pt'); q.later(600, () => q.add('pt', 'shm')); }], ['משמאל ובמרכז', q => q.in('lm')], ['מימין', q => q.in('ln')], ['המימן', q => { q.add('pt', 'hH'); q.in('lh'); }], ['מכספית', q => { q.add('pt', 'hHg'); q.in('lhg'); q.cam(180, 196, 1.2, 1.4); }]]
+};
+
+MV.alkali = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  init: q => q.mv('naw', 0, -60, 0),
+  art: () => {
+    const items = [['H', 'מימן', 1, 1], ['Li', 'ליתיום', 3], ['Na', 'נתרן', 11], ['K', 'אשלגן', 19], ['Rb', 'רובידיום', 37], ['Cs', 'צזיום', 55]];
+    const bub = Array.from({ length: 9 }, (_, k) => `<circle class="rise" style="animation-delay:${(k * .23).toFixed(2)}s" cx="${-22 + (k * 13) % 44}" cy="${-4 - (k % 3) * 6}" r="${1.6 + (k % 3)}" fill="#dff6ff"/>`).join('');
+    return { bg: mStars(80, 300),
+      main: sStack(316, 70, '1', items, '#ff7a3d') + mG('xH', 'e pop', mP(316, 70, `<path d="M-30 -10 L30 10 M-30 10 L30 -10" stroke="#ff5a78" stroke-width="1.6" opacity=".8"/>`)) +
+        mG('lab', 'e up', mP(196, 30, mLabel('המתכות האלקליות', '#ff7a3d', 13))) +
+        mG('blk', 'e pop', mP(120, 92, `<rect x="-36" y="-16" width="72" height="32" rx="5" fill="#7f8796"/><rect x="-36" y="-16" width="72" height="6" rx="3" fill="#9aa2b0"/>` + mG('cut', 'e fade', `<rect x="-2" y="-16" width="12" height="32" fill="#eef4ff"/><rect x="2" y="-16" width="3" height="32" fill="#fff"/>`) + mG('knf', 'mvg', mP(0, -34, `<path d="M-4 -30 L4 -30 L3 8 L0 16 L-3 8Z" fill="#dfe7f0" stroke="#8a99ad"/><rect x="-5" y="-48" width="10" height="20" rx="3" fill="#5a3a1e"/>`)))) +
+        mG('soft', 'e up', mP(120, 128, mLabel('רכות · נחתכות בסכין', '#ff7a3d', 9.5))) +
+        mG('bk', 'e pop', mP(206, 206, `<path d="M-34 -44 V34 Q-34 40 -28 40 H28 Q34 40 34 34 V-44" fill="rgba(180,220,255,.12)" stroke="#cfe6ff" stroke-width="1.6"/><rect x="-32" y="-14" width="64" height="52" rx="4" fill="#2d8bd0" opacity=".75"/>` + mG('fz', 'e fade', mP(0, -14, bub)) + mG('spl', 'e fade', mP(0, -18, mSpark('#fff3b0'))) + mP(0, 0, mG('naw', 'mvg', mP(0, -14, `<rect x="-8" y="-7" width="16" height="12" rx="3" fill="#9aa2b0"/>`))))) +
+        mG('h2', 'e up', mP(206, 136, mLabel('גז מימן H₂ ↑', '#40e8ff', 10))) +
+        mG('o2', 'e pop', mP(120, 158, mLabel('מגיבות עם חמצן', '#ffc94a', 9))) +
+        mG('jar', 'e pop', mP(80, 200, `<rect x="-24" y="-30" width="48" height="58" rx="8" fill="rgba(255,230,150,.15)" stroke="#e8d7a0" stroke-width="1.4"/><rect x="-22" y="-12" width="44" height="38" rx="6" fill="#d8b84a" opacity=".45"/><rect x="-7" y="4" width="14" height="10" rx="2" fill="#9aa2b0"/><rect x="-26" y="-36" width="52" height="8" rx="3" fill="#8a5a2b"/>${mT(0, 44, 'בתוך נפט', 9.5, '#ffe9a8', 800)}`)) };
+  },
+  cues: () => [[0, q => q.in('sh')], ['האלקליות', q => q.in('lab')], ['בטור 1', q => q.in('st0', 'xH')], ['ליתיום', q => q.in('st1')], ['נתרן', q => q.in('st2')], ['ואשלגן', q => q.in('st3', 'st4', 'st5')], ['רכות', q => q.in('blk', 'soft')], ['בסכין', q => { q.mv('knf', 4, 18, .7); q.later(700, () => { q.in('cut'); q.mv('knf', 4, -10, .6); }); q.later(1400, () => q.out('knf')); }], ['החמצן', q => q.in('o2')], ['עם מים', q => { q.in('bk'); q.later(500, () => q.mv('naw', 0, 6, .7, 1, 'cubic-bezier(.5,0,1,.6)')); q.later(1200, () => { q.in('spl', 'fz'); q.flash(); }); }], ['מימן', q => q.in('h2')], ['בתוך נפט', q => q.in('jar')]]
+};
+
+MV.halogen = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const items = [['F', 'פלואור', 9], ['Cl', 'כלור', 17], ['Br', 'ברום', 35], ['I', 'יוד', 53], ['At', 'אסטטין', 85]];
+    const puff = (c, x, y, d) => `<circle class="smk" style="animation-delay:${d}s;animation-duration:3.4s" cx="${x}" cy="${y}" r="9" fill="${c}"/>`;
+    const jar = (inner, lbl, col) => `<rect x="-24" y="-34" width="48" height="66" rx="9" fill="rgba(200,230,255,.1)" stroke="#cfe6ff" stroke-width="1.4"/>${inner}<rect x="-26" y="-40" width="52" height="7" rx="3" fill="#56648a"/>${mT(0, 46, lbl, 9.5, col, 800)}`;
+    return { bg: mStars(80, 300),
+      main: sStack(316, 70, '7', items, '#4fbf6a') +
+        mG('lab', 'e up', mP(150, 28, mLabel('ההלוגנים', '#4fbf6a', 13))) +
+        mG('pf', 'e fade', [puff('#c8f05a', 60, 76, 0), puff('#c8f05a', 84, 64, .9), puff('#b5642a', 112, 78, .4), puff('#8a5ad0', 50, 58, 1.4), puff('#c8f05a', 104, 56, 2)].join('')) +
+        mG('tox', 'e pop', mP(88, 94, mLabel('☠️ רעילים · צבעוניים', '#6dd36d', 9.5))) +
+        mG('mol', 'e pop', mP(236, 62, `<path d="M-14 0 H14" stroke="#fff" stroke-width="4"/>${mP(-15, 0, sAtomB('Cl', '#7ad86a', 14))}${mP(15, 0, sAtomB('Cl', '#7ad86a', 14))}${mT(0, 32, 'Cl₂ · שני אטומים', 9.5, '#cfe6ff', 700)}`)) +
+        mG('salt', 'e pop', mP(150, 130, mBadge('🧂', 'הלוגן = יוצר מלח', 'עם מתכת אלקלית ← מלח', 140, '#ffc94a'))) +
+        mG('jg', 'e pop', mP(236, 202, jar(`<g class="flick">${[[-8, -10], [8, 0], [-4, 14], [9, -18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#c8f05a" opacity=".35"/>`).join('')}</g>`, 'גז · כלור', '#c8f05a'))) +
+        mG('jl', 'e pop', mP(156, 202, jar(`<rect x="-22" y="2" width="44" height="28" rx="6" fill="#8a2a10" opacity=".9"/><circle class="smk" cx="0" cy="-6" r="8" fill="#b5642a"/>`, 'נוזל · ברום', '#ff9a6a'))) +
+        mG('js', 'e pop', mP(76, 202, jar(`${[[-10, 22], [4, 24], [14, 20], [-2, 14], [8, 12]].map(([x, y]) => `<path d="M${x - 6} ${y} l6 -8 l6 8 l-6 5z" fill="#5a4a7a" stroke="#b98cff" stroke-width=".8"/>`).join('')}`, 'מוצק · יוד', '#cdb8ff'))) };
+  },
+  cues: () => [[0, q => q.in('sh')], ['ההלוגנים', q => q.in('lab')], ['פלואור', q => q.in('st0', 'st1', 'st2', 'st3', 'st4')], ['צבעוניות', q => q.in('pf')], ['רעילות', q => q.in('tox')], ['משני אטומים', q => q.in('mol')], ['יוצר מלח', q => q.in('salt')], ['גזים', q => { q.out('pf'); q.in('jg'); }], ['ברום נוזל', q => q.in('jl')], ['ויוד מוצק', q => q.in('js')]]
+};
+
+MV.noble = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const items = [['He', 'הליום', 2], ['Ne', 'נאון', 10], ['Ar', 'ארגון', 18], ['Kr', 'קריפטון', 36], ['Xe', 'קסנון', 54], ['Rn', 'ראדון', 86]];
+    const tube = (txt, col, sz) => `<g class="neon"><text text-anchor="middle" font-size="${sz}" font-weight="900" fill="none" stroke="${col}" stroke-width="7" opacity=".35" filter="url(#mTG)">${txt}</text><text text-anchor="middle" font-size="${sz}" font-weight="900" fill="none" stroke="${col}" stroke-width="2.6">${txt}</text><text text-anchor="middle" font-size="${sz}" font-weight="900" fill="none" stroke="#fff" stroke-width=".9" opacity=".9">${txt}</text></g>`;
+    return { bg: mStars(80, 300),
+      main: sStack(318, 64, '8', items, '#b98cff') +
+        mG('lab', 'e up', mP(150, 26, mLabel('הגזים האצילים', '#b98cff', 13))) +
+        mG('shd', 'e pop', mP(150, 64, mLabel('🛡️ כמעט לא מגיבים', '#cdb8ff', 10.5))) +
+        mG('atoms', 'e fade', [[60, 104], [116, 96], [178, 110], [232, 98], [90, 128], [204, 130]].map(([x, y], k) => mP(x, y, `<g class="flt" style="animation-delay:${k * .5}s">${sAtomB(['He', 'Ne', 'Ar'][k % 3], '#cdb8ff', 9)}</g>`)).join('')) +
+        mG('single', 'e up', mP(150, 150, mLabel('אטומים בודדים · בלי תרכובות', '#cdb8ff', 9.5))) +
+        mG('neon', 'e pop', mP(150, 112, `<rect x="-90" y="-44" width="180" height="70" rx="10" fill="#0a0a14" stroke="#33384a"/>${mP(0, 4, tube('NEON', '#ff4a3a', 34))}`)) +
+        mG('oth', 'e pop', mP(150, 178, `${mP(-56, 0, tube('He', '#ffb07a', 22))}${mP(0, 0, tube('Ne', '#ff4a3a', 22))}${mP(56, 0, tube('Ar', '#b98cff', 22))}`)) +
+        [['🔥', 'טור 1', 'פעילים מאוד', '#ff7a3d'], ['🔥', 'טור 7', 'פעילים מאוד', '#4fbf6a'], ['😴', 'טור 8', 'כמעט לא מגיבים', '#b98cff']].map(([i, t, s, c], k) => mG('sum' + k, 'e pop', mP(232 - k * 92, 222, mBadge(i, t, s, 88, c)))).join('') };
+  },
+  cues: () => [[0, q => q.in('sh')], ['הגזים האצילים', q => q.in('lab')], ['הליום', q => q.in('st0', 'st1', 'st2', 'st3', 'st4', 'st5')], ['כמעט לא מגיבים', q => q.in('shd')], ['כאטומים בודדים', q => q.in('atoms', 'single')], ['הנאון בשלטים', q => { q.out('atoms', 'single', 'shd'); q.in('neon'); q.flash(); }], ['בצבעים אחרים', q => q.in('oth')], ['תזכרו', q => { q.out('oth'); q.in('sum0'); }], ['טור 7 פעילים', q => q.in('sum1')], ['טור 8 כמעט', q => q.in('sum2')]]
+};
+
+MV.compound = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const lat = Array.from({ length: 16 }, (_, k) => { const c = k % 4, r = Math.floor(k / 4), na = (c + r) % 2 === 0; return `<circle cx="${-27 + c * 18}" cy="${-27 + r * 18}" r="${na ? 6 : 8.5}" fill="${na ? '#b98cff' : '#6dd36d'}" stroke="#fff" stroke-opacity=".4"/>`; }).join('');
+    return { bg: mStars(80, 300),
+      main: mG('def', 'e pop', mP(180, 36, `<rect x="-150" y="-20" width="300" height="40" rx="14" fill="rgba(4,12,28,.92)" stroke="#40e8ff"/>${mT(0, 5, 'תרכובת = אטומים של כמה יסודות קשורים', 13, '#fff', 800)}`)) +
+        mG('new', 'e pop', mP(180, 72, mLabel('✨ תכונות חדשות!', '#6dffc6', 11))) +
+        mP(98, 132, mG('naw', 'mvg', mG('na', 'e pop', `${sAtomB('Na', '#c9d3e6', 22)}${mT(0, 44, '⚠️ מתכת מסוכנת', 9.5, '#ffd9a0', 800)}`))) +
+        mP(262, 132, mG('clw', 'mvg', mG('cl', 'e pop', `${sAtomB('Cl', '#7ad86a', 24)}${mT(0, 46, '☠️ גז רעיל', 9.5, '#c8f5b0', 800)}`))) +
+        mG('salt', 'e pop', mP(180, 128, `<circle r="52" fill="url(#mGlow)" opacity=".4"/>${lat}${mT(0, 54, '🧂 מלח בישול · NaCl', 12, '#fff', 800)}`)) +
+        mG('pure', 'e up', mP(180, 206, mLabel('יסודות + תרכובות = חומרים טהורים', '#ffc94a', 10))) +
+        mG('mix', 'e pop', mP(180, 120, `<path d="M-70 -18 Q-70 46 0 46 Q70 46 70 -18Z" fill="rgba(200,230,255,.12)" stroke="#cfe6ff" stroke-width="1.6"/><ellipse cx="0" cy="-18" rx="70" ry="10" fill="none" stroke="#cfe6ff" stroke-width="1.4"/>${Array.from({ length: 22 }, (_, k) => k % 2 ? `<rect x="${-46 + (k * 17) % 92}" y="${-6 + (k * 7) % 36}" width="6" height="6" fill="#fff" stroke="#c9d3e6"/>` : `<circle cx="${-46 + (k * 19) % 92}" cy="${-6 + (k * 11) % 36}" r="2.6" fill="#ffe9a8"/>`).join('')}${mT(0, 70, 'תערובת: כל חומר שומר על תכונותיו', 11.5, '#fff', 800)}${mT(-52, -34, '🧂 מלח', 10, '#ffe9a8', 700)}${mT(52, -34, '🍬 סוכר', 10, '#fff', 700)}`)) +
+        mG('air', 'e pop', mP(288, 60, mBadge('🌬️', 'האוויר', 'חנקן, חמצן, CO₂ ועוד', 130, '#40e8ff'))) };
+  },
+  cues: () => [[0, q => q.in('def')], ['תכונות חדשות', q => q.in('new')], ['נתרן הוא', q => q.in('na')], ['וכלור הוא', q => q.in('cl')], ['מלח בישול', q => { q.mv('naw', 58, 0, 1, 1, 'cubic-bezier(.6,0,.9,.6)'); q.mv('clw', -58, 0, 1, 1, 'cubic-bezier(.6,0,.9,.6)'); q.later(1000, () => { q.flash(); q.out('na', 'cl'); q.in('salt'); }); }], ['חומרים טהורים', q => q.in('pure')], ['בתערובת', q => { q.out('def', 'new', 'salt', 'pure'); q.in('mix'); }], ['האוויר', q => q.in('air')]]
+};
+
+MV.ctypes = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  init: q => q.mv('ev', 0, 0, 0),
+  art: () => {
+    const h2o = `<circle r="11" fill="#ff5a78"/>${mT(0, 4, 'O', 11, '#fff', 900)}<circle cx="-12" cy="10" r="7" fill="#eef3f8"/>${mT(-12, 13, 'H', 8, '#333', 900)}<circle cx="12" cy="10" r="7" fill="#eef3f8"/>${mT(12, 13, 'H', 8, '#333', 900)}`;
+    const lat = Array.from({ length: 15 }, (_, k) => { const c = k % 5, r = Math.floor(k / 5), na = (c + r) % 2 === 0; return `<circle cx="${-40 + c * 20}" cy="${-20 + r * 20}" r="${na ? 6.5 : 9}" fill="${na ? '#b98cff' : '#6dd36d'}"/>${mT(-40 + c * 20, -16.5 + r * 20, na ? '+' : '−', 9, '#06142c', 900)}`; }).join('');
+    return { bg: mStars(80, 300),
+      main: mG('pR', 'e rgt', mP(265, 104, `${sBox(164, 150, '#40e8ff', '')}${mT(0, -56, 'תרכובת מולקולרית', 13, '#40e8ff', 900)}`)) +
+        mG('mols', 'e fade', [[230, 92], [290, 84], [262, 128], [304, 130], [226, 136]].map(([x, y], k) => mP(x, y, `<g class="flt" style="animation-delay:${k * .4}s">${h2o}</g>`)).join('') + mP(265, 166, mT(0, 0, '💧 מים · 🍬 סוכר · CO₂', 9.5, '#cfe6ff', 700))) +
+        mG('pL', 'e lft', mP(95, 104, `${sBox(164, 150, '#b98cff', '')}${mT(0, -56, 'תרכובת יונית', 13, '#b98cff', 900)}`)) +
+        mG('ions', 'e fade', mP(95, 90, `${mP(-38, 0, sAtomB('Na', '#c9d3e6', 15))}${mP(38, 0, sAtomB('Cl', '#7ad86a', 17))}` + mP(-38, -24, mG('ev', 'mvg', `<circle r="4" fill="#40e8ff"/><circle r="9" fill="url(#mGlow)"/>`)) + mG('pl', 'e pop', mP(-38, -26, `<circle r="8" fill="#b98cff"/>${mT(0, 4, '+', 12, '#fff', 900)}`)) + mG('mi', 'e pop', mP(38, -28, `<circle r="8" fill="#6dd36d"/>${mT(0, 4, '−', 12, '#fff', 900)}`)))) +
+        mG('ilb', 'e up', mP(95, 120, mT(0, 0, 'מאבד ← יון חיובי · מקבל ← יון שלילי', 8.4, '#e6f6ff', 700))) +
+        mG('lat', 'e pop', mP(95, 152, lat)) +
+        mG('r1', 'e up', mP(95, 206, mLabel('מתכת + אל־מתכת = יונית', '#b98cff', 9.5))) +
+        mG('r2', 'e up', mP(265, 206, mLabel('רק אל־מתכות = מולקולרית', '#40e8ff', 9.5))) };
+  },
+  cues: () => [['מולקולרית', q => q.in('pR')], ['מים', q => q.in('mols')], ['יונית', q => q.in('pL', 'ions')], ['מאבד', q => { q.mv('ev', 76, -2, 1.2); q.later(1200, () => q.in('pl', 'ilb')); }], ['מקבל', q => q.in('mi')], ['גרגר מלח', q => q.in('lat')], ['בדרך כלל', q => q.in('r1')], ['ואל־מתכות לבד', q => q.in('r2')]]
+};
+
+MV.formula = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const fr = (id, parts) => mG(id, 'e pop', mP(180, 78, sForm(parts, 52)));
+    const ow = (x, y) => mP(x, y, `<circle r="12" fill="#ff5a78"/>${mT(0, 4, 'O', 12, '#fff', 900)}`), hw = (x, y) => mP(x, y, `<circle r="8" fill="#eef3f8"/>${mT(0, 3.5, 'H', 9, '#333', 900)}`);
+    return { bg: mStars(80, 300),
+      main: fr('f0', [['H', 2], ['O', 1]]) + fr('f1', [['CO', 1], ['', 2]]) + fr('f2', [['NaCl', 1]]) + fr('f3', [['CaBr', 2]]) +
+        mG('arr', 'e pop', mP(180, 118, `<path d="M0 -6 V-18" stroke="#6dffc6" stroke-width="2"/><path d="M0 -24 l-5 8 h10z" fill="#6dffc6"/>${mLabel('כמה אטומים', '#6dffc6', 9.5)}`)) +
+        mG('one', 'e up', mP(262, 116, mLabel('את 1 לא כותבים', '#ffc94a', 9.5))) +
+        mG('m0', 'e pop', `${ow(180, 176)}${hw(160, 192)}${hw(200, 192)}<path d="M171 183 L166 187 M189 183 L194 187" stroke="#fff" stroke-width="2"/>`) +
+        mG('c0', 'e up', mP(180, 226, `<rect x="-58" y="-13" width="116" height="26" rx="13" fill="rgba(4,12,28,.9)" stroke="#6dffc6"/><text id="m-cn0" x="30" y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#6dffc6">0</text>${mT(-12, 4.5, 'אטומים', 11, '#fff', 800)}`)) +
+        mG('m1', 'e pop', `${ow(146, 180)}${mP(180, 180, `<circle r="12" fill="#3a3f4a" stroke="#cfd8e3"/>${mT(0, 4, 'C', 12, '#fff', 900)}`)}${ow(214, 180)}<path d="M158 176 H168 M158 184 H168 M192 176 H202 M192 184 H202" stroke="#fff" stroke-width="2"/>${mT(180, 216, 'פחמן 1 · חמצן 2', 11, '#cfe6ff', 700)}`) +
+        mG('m2', 'e pop', `${Array.from({ length: 8 }, (_, k) => { const c = k % 4, r = Math.floor(k / 4), na = (c + r) % 2 === 0; return `<circle cx="${153 + c * 18}" cy="${170 + r * 18}" r="${na ? 6 : 8.5}" fill="${na ? '#b98cff' : '#6dd36d'}"/>`; }).join('')}${mT(180, 222, 'Na⁺ : Cl⁻ = 1 : 1', 13, '#fff', 800)}`) +
+        mG('m3', 'e pop', `${mP(180, 178, `<circle r="11" fill="#b98cff"/>${mT(0, 4, 'Ca', 9, '#fff', 900)}`)}${mP(150, 178, `<circle r="10" fill="#c0703a"/>${mT(0, 4, 'Br', 8.5, '#fff', 900)}`)}${mP(210, 178, `<circle r="10" fill="#c0703a"/>${mT(0, 4, 'Br', 8.5, '#fff', 900)}`)}${mT(180, 216, 'סידן 1 : ברום 2', 12, '#fff', 800)}`) };
+  },
+  cues: () => [[0, q => q.in('f0')], ['המספר הקטן', q => q.in('arr')], ['1 לא', q => q.in('one')], ['H2O', q => q.in('m0')], ['שלושה אטומים', q => { q.in('c0'); q.count('cn0', 3, 1); }], ['CO2', q => { q.out('f0', 'arr', 'one', 'm0', 'c0'); q.in('f1', 'm1'); }], ['NaCl', q => { q.out('f1', 'm1'); q.in('f2', 'm2'); }], ['CaBr2', q => { q.out('f2', 'm2'); q.in('f3', 'm3'); }]]
+};
+
+MV.change = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const bub = Array.from({ length: 7 }, (_, k) => `<circle class="rise" style="animation-delay:${(k * .3).toFixed(1)}s" cx="${-12 + (k * 9) % 26}" cy="${14 - (k % 3) * 5}" r="${1.5 + (k % 2)}" fill="#fff"/>`).join('');
+    return { bg: mStars(80, 300),
+      main: mG('phy', 'e rgt', mP(265, 74, `${sBox(160, 108, '#40e8ff', '')}${mT(0, -38, 'שינוי פיזיקלי', 13, '#40e8ff', 900)}` + mG('ice', '', mP(0, 6, `<g class="melt"><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#bfe9ff" stroke="#fff" opacity=".9"/><path d="M-10 -10 L-2 -12" stroke="#fff" stroke-width="2"/></g><ellipse cx="0" cy="18" rx="26" ry="5" fill="#5ab8f0" opacity=".7"/>`)) + mT(0, 44, 'אותו חומר · צורה אחרת', 9.5, '#cfe6ff', 700))) +
+        mG('chem', 'e lft', mP(95, 74, `${sBox(160, 108, '#ff8aa1', '')}${mT(0, -38, 'תהליך כימי', 13, '#ff8aa1', 900)}` + mP(0, 8, `<path d="M-8 -26 V-8 L-24 18 Q-26 24 -20 24 H20 Q26 24 24 18 L8 -8 V-26" fill="rgba(200,230,255,.1)" stroke="#cfe6ff" stroke-width="1.5"/><path class="liq" d="M-16 6 L-23 19 Q-24 22 -20 22 H20 Q24 22 23 19 L16 6Z" fill="#40e8ff"/><g>${bub}</g>`) + mT(0, 44, 'חומר חדש!', 10, '#ffd9e0', 800))) +
+        [['🫧', 'בועות'], ['⬇️', 'משקע'], ['🎨', 'צבע · ריח'], ['🔥', 'חום · אור']].map(([i, t], k) => mG('s' + k, 'e pop', mP(306 - k * 84, 150, `<rect x="-38" y="-17" width="76" height="34" rx="12" fill="rgba(8,24,52,.92)" stroke="#ffc94a"/><text x="-22" y="6" text-anchor="middle" font-size="15">${i}</text>${mT(8, 5, t, 10.5, '#fff', 800)}`))).join('') +
+        mG('eqL', 'e pop', mP(96, 206, `<rect x="-52" y="-18" width="104" height="36" rx="12" fill="#2a1446" stroke="#ff8aa1" stroke-width="1.4"/>${mT(0, 6, 'מגיבים', 15, '#fff', 900)}`)) +
+        mG('eqR', 'e pop', mP(264, 206, `<rect x="-52" y="-18" width="104" height="36" rx="12" fill="#0f3a2c" stroke="#6dffc6" stroke-width="1.4"/>${mT(0, 6, 'תוצרים', 15, '#fff', 900)}`)) +
+        mG('eqA', 'e lft', sArrowR(154, 206, 206)) +
+        mG('lr', 'e up', mP(180, 238, mT(0, 0, 'מגיבים משמאל · תוצרים מימין', 9, '#9fd8ff', 700))) };
+  },
+  cues: () => [['שינוי פיזיקלי', q => { q.in('phy'); q.later(1500, () => q.add('ice', 'melted')); }], ['בתהליך כימי', q => q.in('chem')], ['בועות', q => q.in('s0')], ['משקע', q => q.in('s1')], ['צבע או ריח', q => { q.in('s2'); q.add('chem', 'chg'); }], ['חום ואור', q => q.in('s3')], ['מגיבים', q => q.in('eqL')], ['תוצרים', q => q.in('eqR')], ['חץ', q => q.in('eqA', 'lr')]]
+};
+
+MV.formsplit = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  init: q => { q.mv('few', 0, 0, 0); q.mv('sw', 0, 0, 0); },
+  art: () => {
+    const bub = (x) => Array.from({ length: 5 }, (_, k) => `<circle class="rise" style="animation-delay:${(k * .4).toFixed(1)}s" cx="${x + (k % 2) * 4 - 2}" cy="38" r="${1.4 + (k % 2)}" fill="#fff"/>`).join('');
+    return { bg: mStars(80, 300),
+      main: mG('pR', 'e rgt', mP(265, 104, `${sBox(164, 156, '#6dffc6', '')}${mT(0, -58, '🔗 הרכבה', 14, '#6dffc6', 900)}${mT(0, -40, 'יסודות ← תרכובת', 9.5, '#cfe6ff', 700)}`)) +
+        mP(226, 92, mG('few', 'mvg', mG('fe', 'e pop', sAtomB('Fe', '#9aa2b0', 15)))) + mP(304, 92, mG('sw', 'mvg', mG('s', 'e pop', sAtomB('S', '#f0d24a', 15)))) +
+        mG('fes', 'e pop', mP(265, 92, `<circle r="30" fill="url(#mGG)" opacity=".6"/><rect x="-32" y="-15" width="64" height="30" rx="10" fill="#3a3326" stroke="#f0d24a"/>${mT(0, 5, 'FeS', 15, '#fff', 900)}${mT(0, 30, 'ברזל גפרי', 10, '#ffe9a8', 800)}`)) +
+        mG('nacl', 'e up', mP(265, 154, `${mT(0, 0, 'Na + Cl → NaCl', 13, '#fff', 800, 'direction="ltr"')}${mT(0, 18, '🧂 מלח בישול', 10, '#cfe6ff', 700)}`)) +
+        mG('pL', 'e lft', mP(95, 104, `${sBox(164, 156, '#ff8aa1', '')}${mT(0, -58, '✂️ פירוק', 14, '#ff8aa1', 900)}${mT(0, -40, 'תרכובת ← יסודות', 9.5, '#cfe6ff', 700)}`)) +
+        mG('tank', 'e pop', mP(95, 110, `<rect x="-46" y="-8" width="92" height="56" rx="6" fill="#2d8bd0" opacity=".55" stroke="#cfe6ff"/>${[-20, 20].map(x => `<rect x="${x - 9}" y="-34" width="18" height="76" rx="9" fill="rgba(200,230,255,.12)" stroke="#e6f6ff" stroke-width="1.2"/>`).join('')}` +
+          mG('g1', 'e growT', `<rect x="-29" y="-32" width="18" height="40" rx="8" fill="#e6f6ff" opacity=".55"/>`) + mG('g2', 'e growT', `<rect x="11" y="-32" width="18" height="20" rx="8" fill="#ffd0d8" opacity=".55"/>`) +
+          `<g>${bub(-20)}${bub(20)}</g>${mT(-20, -40, 'מימן', 9, '#e6f6ff', 800)}${mT(20, -40, 'חמצן', 9, '#ffd0d8', 800)}<text x="0" y="62" text-anchor="middle" font-size="13">🔋</text>`)) +
+        mG('elec', 'e up', mP(95, 194, mLabel('⚡ אלקטרוליזה = פירוק בחשמל', '#ffc94a', 9))) +
+        mG('cake', 'e pop', mP(95, 128, `<rect x="-46" y="22" width="92" height="8" rx="3" fill="#56648a"/><g class="cake"><path d="M-38 22 V-4 Q0 -22 38 -4 V22Z" fill="#e0a95a"/><path d="M-38 -2 Q0 -20 38 -2" stroke="#fff3d6" stroke-width="4" fill="none"/></g>${[-20, 0, 18].map((x, k) => `<circle class="rise" style="animation-delay:${k * .5}s" cx="${x}" cy="-20" r="3" fill="#dfe6f2"/>`).join('')}${mT(0, 46, '🎂 אבקת אפייה ← CO₂', 10, '#ffe9a8', 800)}`)) };
+  },
+  cues: () => [['בתהליך הרכבה', q => q.in('pR')], ['ברזל וגפרית', q => { q.in('fe', 's'); q.later(900, () => { q.mv('few', 34, 0, .9); q.mv('sw', -34, 0, .9); }); q.later(1800, () => { q.flash(); q.out('fe', 's'); q.in('fes'); }); }], ['ונתרן וכלור', q => q.in('nacl')], ['בתהליך פירוק', q => q.in('pL')], ['זרם חשמלי', q => { q.in('tank'); q.later(400, () => q.in('g1', 'g2')); }], ['אלקטרוליזה', q => q.in('elec')], ['אבקת האפייה', q => { q.out('tank', 'elec'); q.in('cake'); q.later(400, () => q.add('cake', 'baked')); }]]
+};
+
+MV.fire = {
+  sky: 'n', cam0: [180, 168, 1.5],
+  init: q => q.mv('jarw', 0, -150, 0),
+  art: () => {
+    const flame = `<g class="fdim"><circle cy="-22" r="34" fill="url(#mWarm)"/><g class="flm"><path d="M0 -58 Q18 -30 12 -10 Q8 2 0 2 Q-8 2 -12 -10 Q-18 -30 0 -58Z" fill="#ff8a3d"/><path d="M0 -40 Q9 -22 6 -9 Q4 0 0 0 Q-4 0 -6 -9 Q-9 -22 0 -40Z" fill="#ffe14a"/></g></g>`;
+    const chip = (t, c) => `<rect x="-36" y="-14" width="72" height="28" rx="10" fill="rgba(8,24,52,.92)" stroke="${c}"/>${mT(0, 5, t, 11, '#fff', 800)}`;
+    return { bg: mStars(70, 300),
+      main: mG('cnd', 'e pop', mP(180, 196, `<rect x="-10" y="0" width="20" height="42" rx="3" fill="#f3e6c4"/><path d="M0 0 V-6" stroke="#333" stroke-width="1.6"/>` + mG('flw', '', mP(0, -4, flame)) + `${[-14, 0, 14].map((x, k) => `<circle class="smk" style="animation-delay:${k * .7}s" cx="${x}" cy="-70" r="5" fill="#cfd8e3" opacity=".6"/>`).join('')}`)) +
+        mP(180, 0, mG('jarw', 'mvg', mG('jar', 'e fade', mP(0, 196, `<path d="M-34 44 V-50 Q-34 -84 0 -84 Q34 -84 34 -50 V44" fill="rgba(200,230,255,.14)" stroke="#e6f6ff" stroke-width="1.6"/>`)))) +
+        mG('noox', 'e pop', mP(180, 92, mLabel('בלי חמצן ← אין בעירה', '#ff5a78', 11))) +
+        mG('e0', 'e pop', mP(46, 40, chip('דלק', '#ffc94a'))) + mG('e1', 'e pop', `${mT(87, 45, '+', 16, '#fff', 900)}${mP(128, 40, chip('חמצן', '#40e8ff'))}`) +
+        mG('e2', 'e pop', `${sArrowR(168, 190, 40)}${mP(228, 40, chip('CO₂', '#cfd8e3'))}${mT(269, 45, '+', 16, '#fff', 900)}${mP(308, 40, chip('אדי מים', '#9fd8ff'))}`) +
+        mG('heat', 'e fade', mP(180, 160, `<circle r="80" fill="url(#mWarm)" opacity=".6"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${(Math.cos(a * Math.PI / 180) * 52).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * 52).toFixed(1)} L${(Math.cos(a * Math.PI / 180) * 66).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * 66).toFixed(1)}" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round"/>`).join('')}`)) +
+        mG('exo', 'e pop', mP(180, 92, mBadge('🔥', 'פולט אנרגיה', 'חום ואור', 120, '#ff8a3d'))) +
+        mG('earth', 'e pop', mP(66, 140, mBadge('🌍', 'CO₂ באוויר', 'התחממות כדור הארץ', 120, '#ffc94a'))) +
+        mG('co', 'e pop', mP(294, 140, mBadge('☠️', 'פחמן חד־חמצני', 'CO · גז רעיל', 120, '#ff5a78'))) };
+  },
+  cues: () => [[0, q => q.in('cnd')], ['גז, עץ או דלק', q => { q.cam(180, 140, 1.05, 2); q.in('e0'); }], ['עם החמצן', q => q.in('e1')], ['בלי חמצן', q => { q.in('jar', 'noox'); q.mv('jarw', 0, 0, 1.1); q.later(1100, () => q.add('flw', 'out')); q.later(3200, () => { q.mv('jarw', 0, -150, 1); q.rm('flw', 'out'); q.out('noox'); }); }], ['ואדי מים', q => { q.out('jar'); q.in('e2'); }], ['חום ואור', q => q.in('heat')], ['פולט אנרגיה', q => q.in('exo')], ['התחממות', q => q.in('earth')], ['פחמן חד־חמצני', q => q.in('co')]]
+};
+
+MV.rust = {
+  sky: 'n', cam0: [180, 124, 1.35],
+  init: q => [[-140, -70], [120, -80], [-120, 60], [130, 50], [10, -110]].forEach(([x, y], k) => q.mv('ow' + k, x, y, 0)),
+  art: () => ({ bg: mStars(80, 300),
+    main: mG('nail', 'e pop', mP(180, 124, `<path class="nailb" d="M-80 -6 H62 L82 0 L62 6 H-80Z" fill="#9aa2b0"/><rect class="nailb" x="-92" y="-14" width="12" height="28" rx="3" fill="#8a93a3"/><path d="M-80 -6 H62" stroke="#fff" stroke-opacity=".5"/>${[[-50, -2, 9], [-10, 2, 7], [30, -1, 8], [-70, 1, 6], [50, 1, 5]].map(([x, y, r]) => `<ellipse class="rspot" cx="${x}" cy="${y}" rx="${r}" ry="${r * .6}" fill="#6a2f12"/>`).join('')}`)) +
+      [[120, 104], [160, 140], [210, 106], [244, 138], [92, 140]].map(([x, y], k) => mP(x, y, mG('ow' + k, 'mvg', mG('o' + k, 'e fade', sAtomB('O', '#ff5a78', 8))))).join('') +
+      mG('drops', 'e fade', [[110, 92], [196, 88], [250, 96], [150, 160]].map(([x, y], k) => `<text class="flt" style="animation-delay:${k * .4}s" x="${x}" y="${y}" font-size="13">💧</text>`).join('')) +
+      mG('eq', 'e up', mP(180, 40, `<rect x="-140" y="-16" width="280" height="32" rx="12" fill="rgba(4,12,28,.9)" stroke="#c0703a"/>${mT(0, 5, 'ברזל + חמצן ← ברזל חמצני (חלודה)', 12, '#fff', 800)}`)) +
+      mG('flk', 'e fade', [[-40, 0], [10, .7], [40, 1.3], [-10, 1.9]].map(([x, d]) => `<rect class="drop" style="animation-delay:${d}s" x="${180 + x}" y="134" width="5" height="4" fill="#8a4a22"/>`).join('')) +
+      mG('vsA', 'e pop', mP(262, 212, mBadge('🔥', 'בעירה', 'מהירה · להבה · חום ואור', 140, '#ff8a3d'))) +
+      mG('vsB', 'e pop', mP(98, 212, mBadge('🐌', 'חלודה', 'איטית מאוד · בלי להבה', 140, '#c0703a'))) +
+      mG('vsT', 'e pop', mP(180, 176, mLabel('שתיהן: תגובה עם חמצן', '#40e8ff', 10))) +
+      mG('gold', 'e pop', mP(306, 82, `<circle r="20" fill="url(#mGG)"/><circle r="11" fill="none" stroke="url(#mGold)" stroke-width="5"/>${mT(0, 30, 'זהב לא מחליד', 8.5, '#ffe9a8', 800)}`)) }),
+  cues: () => [[0, q => q.in('nail')], ['ברזל מתחבר', q => { for (let k = 0; k < 5; k++) { q.in('o' + k); q.mv('ow' + k, 0, 0, 1.6 + k * .2); } }], ['ולחות', q => q.in('drops')], ['ברזל חמצני', q => { q.add('nail', 'rusty'); q.in('eq'); q.cam(180, 110, 1.1, 2); }], ['חומה ומתפוררת', q => q.in('flk')], ['ההבדל', q => { q.out('o0', 'o1', 'o2', 'o3', 'o4', 'drops'); q.cam(180, 150, 1, 1.6); q.in('vsT'); }], ['בעירה מהירה', q => q.in('vsA')], ['וחלודה איטית', q => q.in('vsB')], ['וזהב', q => q.in('gold')]]
+};
+
+MV.eco = {
+  sky: 'y', cam0: [180, 150, 1.12],
+  art: () => {
+    const tree = `<path d="M0 0 V-38" stroke="#6b4a2a" stroke-width="6"/><circle cy="-50" r="22" fill="#3f9a4a"/><circle cx="-14" cy="-40" r="14" fill="#4fae58"/><circle cx="14" cy="-42" r="15" fill="#378a42"/>`;
+    const tag = (t, c) => sPill(t, c, 8.5);
+    return { bg: mSun(300, 46) + mCloud(110, 52, .9) + mCloud(220, 36, .7) + mHillsFar(176),
+      main: `<path d="M-280 182 Q20 170 120 186 L140 200 V540 H-280Z" fill="#6a8f3a"/><path d="M-280 196 Q20 186 124 194 V540 H-280Z" fill="#7a5a36"/><rect x="124" y="186" width="520" height="360" fill="url(#mSeaD)"/><path d="M124 186 Q300 182 640 188" stroke="#a8eeff" stroke-width="2" fill="none"/>` +
+        mP(66, 190, tree) + mP(104, 196, `<ellipse rx="16" ry="8" fill="#8a8f96"/>`) +
+        `<g class="drift">${mP(160, 98, `<path d="M-12 0 Q-6 -8 0 0 Q6 -8 12 0" stroke="#22303f" stroke-width="2.4" fill="none"/>`)}</g>` +
+        mP(258, 188, `<ellipse rx="16" ry="4" fill="#3f9a4a"/><circle cx="4" cy="-4" r="4" fill="#ff9ec2"/>`) +
+        mG('alg', '', [150, 174, 198, 222].map((x, k) => `<path d="M${x} 230 q-5 -10 0 -20 q5 -10 0 -20" stroke="#3fae6a" stroke-width="3" fill="none" class="sw"/>`).join('')) +
+        mP(232, 214, `<g class="flt">${sFish('#ffc94a')}</g>`) + mP(300, 232, `<g class="flt" style="animation-delay:.8s">${sFish('#ff8a3d', '#fff')}</g>`, .8) +
+        mG('tl', 'e pop', mP(66, 124, tag('חי', '#6dffc6')) + mP(160, 82, tag('חי', '#6dffc6')) + mP(232, 196, tag('חי', '#6dffc6')) + mP(186, 168, tag('חי', '#6dffc6'))) +
+        mG('tn', 'e pop', mP(300, 76, tag('דומם · אור', '#ffc94a')) + mP(296, 206, tag('דומם · מים', '#ffc94a')) + mP(40, 222, tag('דומם · קרקע', '#ffc94a')) + mP(104, 176, tag('🌡️ טמפרטורה', '#ffc94a'))) +
+        mG('int', 'e fade', `<path class="dash" d="M286 58 Q190 60 86 116" stroke="#fff3b0" stroke-width="1.6" fill="none"/><path class="dash" d="M200 214 Q214 200 222 206" stroke="#fff" stroke-width="1.6" fill="none"/><path class="dash" d="M226 204 Q200 140 166 104" stroke="#fff" stroke-width="1.6" fill="none"/>`) +
+        mG('home', 'e pop', mP(180, 40, mBadge('🏠', 'סביבת חיים', 'מזון · מים · אוויר · מחסה · צאצאים', 190, '#40e8ff'))) +
+        mG('dep', 'e fade', `<rect x="330" y="188" width="10" height="120" fill="url(#mBeam)"/><path d="M322 188 V300" stroke="#fff" stroke-width="1.4"/>${[0, 1, 2, 3].map(k => `<path d="M318 ${190 + k * 28} H326" stroke="#fff"/>`).join('')}${mP(292, 252, sPill('~90 מטר', '#fff3b0', 8.5))}${mP(296, 286, sPill('🌑 חושך', '#9fb2cc', 8.5))}`) +
+        mG('rev', 'e pop', mP(180, 140, mLabel('יצורים ⇄ סביבה', '#6dffc6', 12))) };
+  },
+  cues: () => [[0, q => q.cam(180, 150, 1, 3)], ['היצורים החיים', q => q.in('tl')], ['הדוממים', q => q.in('tn')], ['ההשפעות', q => q.in('int')], ['סביבת חיים', q => { q.out('tl', 'tn', 'int'); q.in('home'); }], ['האור חודר', q => { q.cam(270, 230, 1.7, 2.4); q.in('dep'); }], ['אצות', q => q.add('alg', 'shk')], ['וגם היצורים', q => { q.cam(180, 150, 1, 2); q.in('rev'); }]]
+};
+
+MV.hier = {
+  sky: 'y', cam0: [220, 140, 3.4],
+  art: () => {
+    const fish = (x, y, col, s, d, str) => mP(x, y, `<g class="flt" style="animation-delay:${d}s">${sFish(col, str)}</g>`, s);
+    const coral = (x, c) => mP(x, 246, `<path d="M0 0 V-30 M0 -16 Q-12 -22 -14 -36 M0 -22 Q12 -28 12 -42 M0 -30 Q-4 -40 2 -48" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+    const lad = [['יצור חי', '#ffc94a'], ['אוכלוסייה', '#ff8a3d'], ['חברה', '#ff8aa1'], ['מערכת אקולוגית', '#6dffc6'], ['ביוספרה', '#40e8ff']];
+    return { bg: `<rect x="-280" y="-220" width="920" height="760" fill="url(#mSeaD)"/>${mBeam(80, 120, 300)}${mBeam(260, 90, 300)}`,
+      main: mG('reef', '', `<path d="M-280 250 Q100 236 640 252 V540 H-280Z" fill="url(#mSand)"/>` +
+          mG('cor', 'e fade', [[120, '#ff8aa1'], [168, '#ff8a3d'], [250, '#b98cff'], [300, '#ff8aa1'], [80, '#ffc94a'], [340, '#ff8a3d']].map(([x, c]) => coral(x, c)).join('') + fish(150, 196, '#40e8ff', .8, .3, '#0a3a6a') + fish(300, 96, '#ff8a3d', .7, 1.2, '#fff') + fish(110, 120, '#40e8ff', .7, .6, '#0a3a6a')) +
+          mG('sch', 'e fade', [[180, 120], [254, 118], [190, 166], [250, 170], [222, 102], [214, 182]].map(([x, y], k) => fish(x, y, '#ffe14a', .8, k * .35)).join('')) +
+          fish(220, 140, '#ffe14a', 1, 0) +
+          mG('env', 'e pop', mP(300, 216, sPill('🏖️ חול', '#ffc94a', 8.5)) + mP(150, 52, sPill('☀️ אור', '#ffc94a', 8.5)) + mP(300, 40, sPill('💧 מים', '#ffc94a', 8.5)))) +
+        mG('earth', 'e pop', mP(200, 140, `<circle r="70" fill="url(#mGlow)" opacity=".55"/><circle r="52" fill="#1f6fc4"/><path d="M-30 -30 Q-10 -40 4 -26 Q0 -10 -18 -6 Q-34 -12 -30 -30Z M10 6 Q30 0 40 16 Q30 34 14 30 Q4 20 10 6Z M-36 14 Q-24 10 -20 22 Q-28 32 -38 26Z" fill="#4fae58"/><circle r="52" fill="none" stroke="#bfeaff" stroke-width="3" opacity=".6"/>${mT(0, 74, 'ביוספרה: כל המקומות שיש בהם חיים', 11, '#fff', 800)}`)),
+      fx: lad.map(([t, c], k) => mG('L' + k, 'e lft', mP(48, 222 - k * 38, `<rect x="-42" y="-14" width="84" height="28" rx="14" fill="rgba(4,12,28,.88)" stroke="${c}" stroke-width="1.4"/>${mT(0, 4, t, t.length > 9 ? 8.6 : 10.5, '#fff', 800)}`))).join('') + mG('Lar', 'e fade', `<path d="M48 236 V60" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 4"/>`) };
+  },
+  cues: () => [[0, q => q.in('L0', 'Lar')], ['אוכלוסייה', q => { q.in('sch', 'L1'); q.cam(220, 142, 1.9, 2.4); }], ['חברה', q => { q.in('cor', 'L2'); q.cam(210, 150, 1.3, 2.4); }], ['מערכת אקולוגית', q => { q.in('env', 'L3'); q.cam(180, 150, 1, 2.4); }], ['הביוספרה', q => { q.out('reef'); q.in('earth', 'L4'); q.flash(); }]]
+};
+
+MV.adapt = {
+  sky: 'y', cam0: [180, 150, 1.05],
+  init: q => q.mv('fnw', -30, 0, 0),
+  art: () => {
+    const camel = `<g class="flt" style="animation-duration:4s"><path d="M-30 -10 L-32 34 M-16 -6 L-18 34 M14 -6 L16 34 M28 -10 L30 34" stroke="#b07a40" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-16" rx="36" ry="16" fill="#d29a5a"/><path d="M-14 -30 Q-4 -52 8 -30Z" fill="#d29a5a"/><path d="M-32 -18 Q-46 -26 -48 -48" stroke="#d29a5a" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="-54" cy="-50" rx="10" ry="6" fill="#d29a5a"/><circle cx="-57" cy="-52" r="1.4" fill="#222"/></g>`;
+    const fennec = `<g><path d="M-10 -14 L-16 -40 L-2 -20Z M4 -14 L8 -40 L14 -18Z" fill="#e8c08a" stroke="#b07a40"/><path d="M-12 -18 L-14 -34 L-6 -20Z" fill="#ffb0a0"/><ellipse cx="0" cy="-10" rx="11" ry="9" fill="#e8c08a"/><circle cx="-4" cy="-11" r="1.3" fill="#222"/><circle cx="4" cy="-11" r="1.3" fill="#222"/><ellipse cx="18" cy="2" rx="16" ry="8" fill="#e8c08a"/><path d="M32 0 Q46 -6 44 6" stroke="#e8c08a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 8 V16 M26 8 V16" stroke="#c99a60" stroke-width="3"/></g>`;
+    const lizard = `<g><path d="M-30 4 Q-10 -2 10 2 Q30 6 44 0" stroke="#a88a50" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="-30" cy="2" rx="9" ry="6" fill="#a88a50"/><circle cx="-34" cy="0" r="1.3" fill="#222"/><path d="M-16 6 L-20 14 M2 6 L4 14" stroke="#a88a50" stroke-width="3"/></g>`;
+    return { bg: mSun(70, 52) + mMoon(300, 48) + mStars(40, 120),
+      main: `<path d="M-280 220 Q-60 196 120 214 T420 208 T640 214 V540 H-280Z" fill="url(#mSand)"/><path d="M-280 236 Q20 224 300 234 T640 232 V540 H-280Z" fill="#c9a46a"/>` +
+        mP(262, 214, camel) + mP(92, 222, `<ellipse rx="26" ry="10" fill="#5a3d20"/>`) + mP(92, 220, mG('fnw', 'mvg', mG('fn', '', fennec))) + mP(176, 228, lizard) +
+        mG('ttl', 'e pop', mP(180, 54, `<rect x="-140" y="-24" width="280" height="48" rx="14" fill="rgba(4,12,28,.9)" stroke="#6dffc6"/>${mT(0, -4, 'התאמה = תכונה תורשתית', 13, '#fff', 800)}${mT(0, 14, 'שעוזרת לשרוד בסביבה', 10.5, '#9fd8ff', 700)}`)) +
+        mG('b0', 'e pop', mP(262, 120, mBadge('🦴', 'התאמה מבנית', 'מבנה הגוף', 136, '#40e8ff'))) +
+        mG('c0', 'e up', mP(318, 168, sPill('פרווה בהירה וקצרה', '#bfe9ff', 7.6))) + mG('c1', 'e up', mP(322, 198, sPill('רגליים ארוכות', '#bfe9ff', 7.6))) +
+        mG('b1', 'e pop', mP(100, 140, mBadge('🌙', 'התאמה התנהגותית', 'מה שהוא עושה', 156, '#ffc94a'))) +
+        mG('c2', 'e up', mP(92, 182, sPill('נח במאורה ביום', '#ffe9a8', 7.6))) +
+        mG('b2', 'e pop', mP(180, 160, mBadge('💧', 'התאמה תהליכית', 'תהליך בתוך הגוף', 146, '#ff8aa1'))) +
+        mG('c3', 'e up', mP(180, 196, sPill('שתן מרוכז · חוסך מים', '#ffd0d8', 7.6))) };
+  },
+  cues: () => [['במדבר', q => q.cam(180, 160, 1, 2.6)], ['התאמות', q => q.in('ttl')], ['מבנית', q => { q.out('ttl'); q.cam(270, 180, 1.45, 2); q.in('b0'); }], ['פרווה', q => q.in('c0')], ['רגליים ארוכות', q => q.in('c1')], ['התנהגותית', q => { q.out('b0', 'c0', 'c1'); q.sky('n'); q.cam(100, 180, 1.5, 2); q.in('b1'); }], ['במאורה', q => q.in('c2')], ['בלילה', q => q.walk('fnw', 20, 0, 1.6)], ['תהליכית', q => { q.out('b1', 'c2'); q.sky('y'); q.cam(180, 196, 1.6, 2); q.in('b2'); }], ['שתן מרוכז', q => q.in('c3')]]
+};
+
+MV.sort = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const bins = [['🦴', 'מבנית', '#40e8ff'], ['🌙', 'התנהגותית', '#ffc94a'], ['💧', 'תהליכית', '#ff8aa1']];
+    const cards = [['🌵', 'קוצים של צבר'], ['🦭', 'שכבת שומן עבה'], ['🕊️', 'חסידות נודדות דרומה'], ['🦀', 'סרטן נכנס למחילה'], ['🍂', 'שלכת בעצים'], ['💦', 'הזעה בחום']];
+    return { bg: mStars(80, 300),
+      main: bins.map(([i, t, c], k) => mG('bin' + k, 'e pop', mP(272 - k * 92, 200, `<rect x="-42" y="-38" width="84" height="76" rx="12" fill="rgba(8,24,52,.75)" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 3"/>${mT(0, -24, i + ' ' + t, 10.5, c, 900)}`))).join('') +
+        cards.map(([i, t], k) => mP(180, 82, mG('cw' + k, 'mvg', mG('c' + k, 'e pop', `<rect x="-110" y="-28" width="220" height="56" rx="14" fill="url(#mCard)" stroke="#e6f6ff" stroke-width="1.4"/><text x="80" y="10" text-anchor="middle" font-size="26">${i}</text>${mT(-14, 7, t, 16, '#fff', 800)}`)))).join('') +
+        mG('tip', 'e pop', mP(180, 80, `<rect x="-150" y="-40" width="300" height="80" rx="16" fill="rgba(4,12,28,.95)" stroke="#6dffc6" stroke-width="1.6"/>${mT(0, -16, '💡 רואים במבנה הגוף ← מבנית', 11.5, '#bfe9ff', 800)}${mT(0, 4, 'משהו שהוא עושה ← התנהגותית', 11.5, '#ffe9a8', 800)}${mT(0, 24, 'קורה בתוך הגוף ← תהליכית', 11.5, '#ffd0d8', 800)}`)) };
+  },
+  cues: () => { const fly = (k, b, s) => q => q.later(500, () => q.mv('cw' + k, (272 - b * 92) - 180, 198 + s * 22 - 82, 1, .33)); const out = [[0, q => q.in('bin0', 'bin1', 'bin2')]]; [['קוצים', 'מבנית', 0, 0], ['שכבת שומן', 'מבנית', 0, 1], ['חסידות', 'התנהגותית', 1, 0], ['סרטן', 'התנהגותית', 1, 1], ['עצים', 'תהליכית', 2, 0], ['והזעה', 'תהליכית', 2, 1]].forEach(([a, b, bi, s], k) => { out.push([a, q => q.in('c' + k)]); out.push([b, fly(k, bi, s)]); }); out.push(['טיפ', q => q.in('tip')]); return out; }
+};
+
+MV.lab = {
+  sky: 'n', cam0: [180, 150, 1],
+  art: () => {
+    const xs = [290, 235, 180, 125, 70], pw = [0, .5, 1, 1.5, 2], so = [.95, .7, .45, .25, .08];
+    const cup = (k) => `<path d="M-20 -26 L-16 24 Q-15 28 -11 28 H11 Q15 28 16 24 L20 -26" fill="rgba(200,230,255,.1)" stroke="#cfe6ff" stroke-width="1.4"/><rect x="-17" y="-12" width="34" height="38" rx="3" fill="#5ab8f0" opacity=".35"/><rect x="-11" y="-4" width="22" height="22" fill="#f4efe2"/><ellipse class="stn" style="--o:${so[k]}" cx="0" cy="7" rx="7" ry="6" fill="#6a3d1e"/>${mT(0, 42, String(k + 1), 10, '#9fd8ff', 800)}`;
+    const spoon = (n) => n === 0 ? mT(0, 4, '0', 11, '#ff8aa1', 900) : `${Array.from({ length: Math.ceil(n) }, (_, j) => `<path d="M${-12 + j * 12} 4 q6 -${(j + 1 > n ? 5 : 10)} 12 0z" fill="#fff"/>`).join('')}${mT(0, 18, String(n), 9, '#fff', 800)}`;
+    return { bg: mStars(70, 300),
+      main: `<rect x="-280" y="214" width="920" height="320" fill="#3d2a1e"/><rect x="-280" y="212" width="920" height="4" fill="#6b4a2a"/>` +
+        mG('cups', 'e up', xs.map((x, k) => mP(x, 186, cup(k))).join('')) +
+        mG('qq', 'e pop', mP(180, 46, `<rect x="-158" y="-26" width="316" height="52" rx="14" fill="rgba(4,12,28,.92)" stroke="#40e8ff"/>${mT(0, -6, '❓ שאלת חקר', 11, '#40e8ff', 900)}${mT(0, 13, 'כיצד כמות האבקה משפיעה על הסרת הכתם?', 11.5, '#fff', 800)}`)) +
+        mG('goal', 'e pop', mP(180, 46, `<rect x="-158" y="-26" width="316" height="52" rx="14" fill="rgba(4,12,28,.92)" stroke="#ffc94a"/>${mT(0, -6, '🎯 מטרת הניסוי', 11, '#ffc94a', 900)}${mT(0, 13, 'לבדוק את ההשפעה של כמות האבקה', 11.5, '#fff', 800)}`)) +
+        mG('pw', 'e dn', xs.map((x, k) => mP(x, 132, spoon(pw[k]))).join('')) +
+        mG('ind', 'e pop', mP(180, 102, mLabel('🔧 גורם משפיע = מה שמשנים: כמות האבקה', '#ff8a3d', 9.5))) +
+        mG('dep', 'e up', mP(180, 102, mLabel('📏 גורם מושפע = מה שמודדים: כמה מהכתם הוסר', '#6dffc6', 9.5))) +
+        mG('iso', 'e pop', mP(180, 46, `<rect x="-158" y="-24" width="316" height="48" rx="14" fill="rgba(4,12,28,.92)" stroke="#b98cff"/>${mT(0, -5, '🔒 בידוד משתנים: רק גורם אחד משתנה', 11, '#cdb8ff', 900)}${mT(0, 13, 'אותו בד · אותם מים · אותו זמן', 11, '#fff', 800)}`)) +
+        mG('ctrl', 'e pop', mP(290, 182, `<rect x="-30" y="-42" width="60" height="96" rx="12" fill="none" stroke="#ff5a78" stroke-width="2.2" stroke-dasharray="6 4"/>${mP(0, -90, sPill('בקרה: בלי אבקה', '#ff8aa1', 8.5))}`)) };
+  },
+  cues: () => [['אבקת כביסה', q => q.in('cups')], ['שאלת החקר', q => q.in('qq')], ['מטרת הניסוי', q => { q.out('qq'); q.in('goal'); }], ['הגורם המשפיע', q => { q.in('pw', 'ind'); }], ['הגורם המושפע', q => { q.out('ind'); q.add('cups', 'washed'); q.in('dep'); }], ['בידוד משתנים', q => { q.out('goal'); q.in('iso'); }], ['קבוצת בקרה', q => { q.out('dep'); q.in('ctrl'); q.cam(220, 150, 1.15, 1.8); }]]
+};
+
+MV.graph = {
+  sky: 'n', cam0: [180, 150, 1.05],
+  art: () => {
+    const D = [[0, 14.62], [5, 12.8], [10, 11.33], [15, 10.15], [20, 9.17], [25, 8.38], [30, 7.63]], X = t => 92 + t * 7.6, Y = v => 222 - v * 9.6;
+    const path = 'M' + D.map(([t, v]) => `${X(t).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L');
+    return { bg: mStars(70, 300),
+      main: mG('res', 'e pop', mP(180, 92, `${sBox(240, 70, '#40e8ff', '')}${mT(0, -10, '📋 תוצאות', 15, '#40e8ff', 900)}${mT(0, 14, 'מה שמדדנו · בטבלה ובגרף', 11.5, '#fff', 800)}`)) +
+        mG('conc', 'e pop', mP(180, 182, `${sBox(240, 70, '#ffc94a', '')}${mT(0, -10, '💡 מסקנה', 15, '#ffc94a', 900)}${mT(0, 14, 'התשובה לשאלת החקר', 11.5, '#fff', 800)}`)) +
+        mG('ttl', 'e pop', mP(200, 34, `<rect x="-130" y="-14" width="260" height="28" rx="10" fill="rgba(4,12,28,.9)" stroke="#40e8ff"/>${mT(0, 5, 'חמצן מומס במים לפי טמפרטורה', 11.5, '#fff', 800)}`)) +
+        mG('ax', 'e fade', `<path d="M92 56 V222 H330" stroke="#e6f6ff" stroke-width="1.8" fill="none"/>${[0, 5, 10, 15, 20, 25, 30].map(t => `<path d="M${X(t)} 222 v4" stroke="#e6f6ff"/><text x="${X(t)}" y="236" text-anchor="middle" font-size="8.5" fill="#cfe6ff">${t}</text>`).join('')}${[0, 4, 8, 12, 16].map(v => `<path d="M88 ${Y(v)} h4" stroke="#e6f6ff"/><text x="84" y="${Y(v) + 3}" text-anchor="end" font-size="8.5" fill="#cfe6ff">${v}</text>`).join('')}${mT(212, 252, 'טמפרטורת המים (°C)', 9.5, '#ffc94a', 800)}<text transform="translate(60 140) rotate(-90)" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffc94a">חמצן מומס (מ״ג)</text>`) +
+        mG('ln', 'e fade', `<path class="draw" d="${path}" stroke="#40e8ff" stroke-width="3" fill="none" stroke-linecap="round"/>${D.map(([t, v]) => `<circle cx="${X(t)}" cy="${Y(v)}" r="3.4" fill="#fff" stroke="#40e8ff" stroke-width="1.4"/>`).join('')}`) +
+        mG('p0', 'e pop', mP(X(0) + 34, Y(14.62) - 14, mLabel('0° ← 14.6', '#6dffc6', 9))) +
+        mG('p30', 'e pop', mP(X(30) - 20, Y(7.63) - 22, mLabel('30° ← 7.6', '#ff8aa1', 9))) +
+        mG('tr', 'e pop', mP(196, 192, mLabel('חם יותר ← פחות חמצן', '#ffc94a', 11))) +
+        mG('fish', 'e pop', mP(306, 180, `<g class="flt">${sFish('#ff8a3d', '#fff')}</g>${mT(0, 26, 'דגים נפגעים', 9, '#ffd0d8', 800)}`)) };
+  },
+  cues: () => [['תוצאות הן', q => q.in('res')], ['מסקנה היא', q => q.in('conc')], ['קודם הכותרת', q => { q.out('res', 'conc'); q.in('ttl'); }], ['הצירים', q => q.in('ax')], ['המגמה', q => { q.in('ln'); q.add('ln', 'on'); }], ['ב-0 מעלות', q => q.in('p0')], ['וב-30', q => q.in('p30')], ['המסקנה', q => q.in('tr')], ['דגים', q => q.in('fish')]]
+};
+/* SCI-END */
 
 /* stage + clock */
 function vCompile(sc, def, lines) {
