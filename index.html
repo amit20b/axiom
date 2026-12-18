@@ -2200,6 +2200,17 @@ async function enablePush() {
   } catch (e) { toast('לא הצלחתי להפעיל התראות'); }
 }
 
+// A tap on a "new task" notification opens ?task=HW-xxxxxxxx: offer hints by email (the only email left).
+function taskHelp() {
+  const q = new URLSearchParams(location.search), id = q.get('task') || '';
+  if (!/^HW-[0-9a-f]{8}$/.test(id)) return;
+  const title = (q.get('t') || '').slice(0, 120), due = (q.get('d') || '').slice(0, 40);
+  try { history.replaceState(null, '', location.pathname); } catch (e) { }
+  const href = 'mailto:amitibaum@gmail.com?subject=' + encodeURIComponent(`[שיעורי בית] ${title} (${id})`) + '&body=' + encodeURIComponent('כן');
+  app.innerHTML = `<section class="pn end"><div style="font-size:44px">📚</div><h2>${esc(title || 'משימה חדשה')}</h2>${due ? `<div class="small">עד ${esc(due)}</div>` : ''}<div class="small" style="margin:10px 0">רוצה רמזים? לוחצים, ושולחים את המייל שנפתח.<br>הרמזים יגיעו אליך במייל, בלי תשובות מוכנות.</div><div class="row" style="justify-content:center"><a class="b" href="${href}" style="text-decoration:none">🙋 כן, שלחו לי רמזים</a><button class="b gh" id="bk">לא עכשיו</button></div></section>`;
+  $('bk').onclick = home;
+}
+
 /* ---------- BOOT ---------- */
 function bootSeq() {
   let seen = false; try { seen = sessionStorage.getItem('ax_boot') === '1'; sessionStorage.setItem('ax_boot', '1'); } catch (e) { }
@@ -2223,6 +2234,7 @@ home();
   if (view.k === 'home') home(); else if (view.k === 'galaxy' && !gx) galaxy(); setAlert(); setSync();
   tryResume();
   pushSetup();
+  taskHelp();
 })();
 }
 </script>
