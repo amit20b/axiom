@@ -731,8 +731,9 @@ function home() {
       <div class="row">${up.length ? `<button class="b" id="mission">${si.doneToday ? '▶ סבב בונוס' : '▶ משימת היום · 7 שאלות'}</button>` : `<button class="b" data-nav="scan">📸 סרוק חומר לתרגול</button>`}${up.filter(t => t.video.length).slice(0, 1).map(t => `<button class="b gh" data-vid="${esc(t.id)}">🎬 סרטון ${esc(t.subject)}</button>`).join('')}${up.filter(t => t.summary.length).slice(0, 1).map(t => `<button class="b gh" data-sum="${esc(t.id)}">📄 סיכום ${esc(t.subject)}</button>`).join('')}</div>
     </div></section>`;
   if (hotEx) out += `<div class="alertb"><div><b>מצב התראה</b><div>${esc(hotEx.title)} ${rel(daysTo(hotEx.due))}</div></div><div class="cd" id="cd"></div>${hotEx.test ? `<div class="row" style="margin:0">${hotEx.test.summary.length ? `<button class="b gh sm" data-sum="${esc(hotEx.test.id)}">📄 סיכום</button>` : ''}<button class="b hot sm" data-boss="${esc(hotEx.test.id)}">🐉 קרב בוס</button></div>` : ''}</div>`;
-  let pushAsked = false; try { pushAsked = localStorage.getItem('axiom_push_sent') === '1' || localStorage.getItem('axiom_push_no') === '1'; } catch (e) { }
-  if (!pushAsked) out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔔</div><div style="flex:1"><b>התראות לפני מבחנים</b><div class="small">ערב לפני מבחן ובבוקר שלו</div></div></div><div class="row"><button class="b sm" id="pushOn">הפעל התראות</button><button class="b gh sm" id="pushNo">לא עכשיו</button></div></section>`;
+  let pushAsked = false, pushHave = 1; try { pushAsked = localStorage.getItem('axiom_push_sent') === '1' || localStorage.getItem('axiom_push_no') === '1'; pushHave = +localStorage.getItem('axiom_push_ver') || 1; } catch (e) { }
+  if (pushVer > pushHave && localStorage.getItem('axiom_push_sent') === '1') out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔑</div><div style="flex:1"><b>חידוש התראות</b><div class="small">פעם אחת, שתי דקות: מפתח חדש להתראות</div></div></div><div class="row"><button class="b sm" id="pushRenew">בוא נתחיל</button></div></section>`;
+  else if (!pushAsked) out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔔</div><div style="flex:1"><b>התראות לפני מבחנים</b><div class="small">ערב לפני מבחן ובבוקר שלו</div></div></div><div class="row"><button class="b sm" id="pushOn">הפעל התראות</button><button class="b gh sm" id="pushNo">לא עכשיו</button></div></section>`;
   // timeline
   const span = 14, marks = items.filter(i => i.due && daysTo(i.due) >= 0 && daysTo(i.due) <= span);
   out += `<section class="pn"><div class="lbl">ציר זמן · 14 הימים הקרובים</div>
@@ -762,7 +763,7 @@ function home() {
   $('snd').onclick = toggleSound;
   if (deskBtn) $('app1').onclick = deskBtn.act;
   setSync();
-  { const a = $('pushOn'); if (a) a.onclick = enablePush; const b = $('pushNo'); if (b) b.onclick = () => { try { localStorage.setItem('axiom_push_no', '1'); } catch (e) { } home(); }; }
+  { const r = $('pushRenew'); if (r) r.onclick = renewPush; const a = $('pushOn'); if (a) a.onclick = enablePush; const b = $('pushNo'); if (b) b.onclick = () => { try { localStorage.setItem('axiom_push_no', '1'); } catch (e) { } home(); }; }
   if (sr) { $('resume').onclick = () => { if (!resumeRound(sr)) { toast('הסבב כבר לא זמין'); home(); } }; $('drop').onclick = () => { clearRound(); home(); }; }
   if (SITE && location.hash) history.replaceState(null, '', location.pathname);
   const mb = $('mission'); if (mb) mb.onclick = predict;
@@ -2200,6 +2201,35 @@ async function enablePush() {
   } catch (e) { toast('לא הצלחתי להפעיל התראות'); }
 }
 
+let pushVer = 1;
+// Renewal: the phone makes a new key pair. The secret half goes only into GitHub (pasted by the user);
+// Claude gets the public half and the new subscription.
+async function renewPush() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (ios && !standalone) return toast('פותחים את AXIOM מהאייקון במסך הבית ולוחצים שוב');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !crypto.subtle) return toast('המכשיר הזה לא תומך בהתראות מהאתר');
+  let pub, priv, sub;
+  try {
+    if (!SWR) { SWR = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }
+    if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') return toast('ההתראות לא אושרו');
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+    pub = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    priv = (await crypto.subtle.exportKey('jwk', kp.privateKey)).d;
+    const old = await SWR.pushManager.getSubscription(); if (old) await old.unsubscribe();
+    sub = await SWR.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(pub) });
+  } catch (e) { return toast('לא הצלחתי ליצור מפתח: ' + (e.message || e)); }
+  const code = 'AXIOM-PUSH2:' + btoa(JSON.stringify({ pub, sub }));
+  app.innerHTML = `<section class="pn end"><div style="font-size:40px">🔑</div><h2>שני צעדים</h2>
+<div class="small" style="text-align:right;margin:10px 0;line-height:1.7"><b>1. מפתח סודי לגיטהאב</b><br>מעתיקים, ובגיטהאב נכנסים ל־amit20b/homework-watcher ← Settings ← Secrets and variables ← Actions ← New repository secret (אם כבר קיים: עריכה). ב־Name כותבים <b>VAPID_PRIVATE</b>, וב־Secret מדביקים.<br>את המפתח הזה לא שולחים לאף אחד, גם לא ל־Claude.</div>
+<div class="row" style="justify-content:center"><button class="b" id="cpk">📋 העתק מפתח סודי</button><a class="b gh" href="https://github.com/amit20b/homework-watcher/settings/secrets/actions/new" target="_blank" rel="noopener" style="text-decoration:none">פתח את גיטהאב</a></div>
+<div class="small" style="text-align:right;margin:14px 0 10px;line-height:1.7"><b>2. קוד ל־Claude</b><br>אחרי שהמפתח בגיטהאב: מעתיקים ומדביקים בצ'אט עם Claude.</div>
+<div class="row" style="justify-content:center"><button class="b" id="cpc">📋 העתק קוד ל־Claude</button></div>
+<div class="small" style="margin-top:12px">אם האפליקציה נסגרה באמצע, מתחילים מחדש מהכרטיס בדף הבית.</div></section>`;
+  $('cpk').onclick = () => navigator.clipboard.writeText(priv).then(() => toast('המפתח הסודי הועתק')).catch(() => toast('לא הצלחתי להעתיק'));
+  $('cpc').onclick = () => navigator.clipboard.writeText(code).then(() => { toast('הקוד הועתק'); try { localStorage.setItem('axiom_push_ver', String(pushVer)); } catch (e) { } }).catch(() => toast('לא הצלחתי להעתיק'));
+}
+
 // A tap on a "new task" notification opens ?task=HW-xxxxxxxx: offer hints by email (the only email left).
 function taskHelp() {
   const q = new URLSearchParams(location.search), id = q.get('task') || '';
@@ -2228,7 +2258,7 @@ home();
 (async () => {
   const st = loadStore();
   Object.entries(st).forEach(([id, x]) => { if (!x || typeof x !== 'object') return; if (id === '_meta') { if (x.days) meta = x; } else if (id.startsWith('set-')) { const t = clean(id, x, true); if (t) userSets.push(t); } else prog[id] = x; });
-  try { const r = await fetch('data/tests.json', { cache: 'no-cache' }); const j = await r.json(); tests = (j.tests || []).map(d => clean(d.id, d)).filter(Boolean); syncInfo = j.updated ? { at: j.updated } : null; loaded = true; failed = ''; }
+  try { const r = await fetch('data/tests.json', { cache: 'no-cache' }); const j = await r.json(); tests = (j.tests || []).map(d => clean(d.id, d)).filter(Boolean); syncInfo = j.updated ? { at: j.updated } : null; pushVer = +j.pushVer || 1; loaded = true; failed = ''; }
   catch (e) { failed = 'אין חיבור כרגע'; }
   try { const r = await fetch('data/tasks.json', { cache: 'no-cache' }); const j = await r.json(); tasks = (j.tasks || []).map(d => cleanTask(String(d.id || ''), d)).filter(Boolean); } catch (e) { }
   if (view.k === 'home') home(); else if (view.k === 'galaxy' && !gx) galaxy(); setAlert(); setSync();
