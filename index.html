@@ -2266,6 +2266,7 @@ home();
   tryResume();
   pushSetup();
   taskHelp();
+  { const v = new URLSearchParams(location.search).get('video'); const t = v && tests.find(x => x.id === v && (x.video || []).length); if (t) { try { history.replaceState(null, '', location.pathname); } catch (e) { } videoView(t.id); } }
 })();
 }
 </script>
