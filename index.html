@@ -823,15 +823,20 @@ function spkInit() {
 }
 /* ---------- video full screen ---------- */
 const FS_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', FS_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-function exitFs() { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); } catch (e) { } }
+function exitFs() { try { const d = document; if (d.fullscreenElement) d.exitFullscreen().catch(() => { }); else if (d.webkitFullscreenElement && d.webkitExitFullscreen) d.webkitExitFullscreen(); } catch (e) { } }
+const fsReal = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsApi = () => { const el = document.documentElement; return !!(el.requestFullscreen || el.webkitRequestFullscreen) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true) !== false; };
+function fsAsk(w) { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !fsReal()) { const r = f.call(el); if (r && r.catch) r.catch(() => { if (w) w.dataset.fsFail = '1'; }); } } catch (e) { if (w) w.dataset.fsFail = '1'; } }
+/* the big layout belongs to the video, not to the browser: if real full screen ends by itself (the app, an update, the system), the video stays big; ✕ or the button leaves */
 function vFull(on) {
-  const w = app.querySelector('.vwrap'); if (!w) return; if (on == null) on = !w.classList.contains('fs');
+  const w = app.querySelector('.vwrap'); if (!w) return;
+  if (on == null) on = !w.classList.contains('fs') || fsApi() && !fsReal() && !w.dataset.fsFail;
   w.classList.toggle('fs', on); const b = $('vfs'); if (b) { b.innerHTML = on ? FS_OFF : FS_ON; b.setAttribute('aria-label', on ? 'צא ממסך מלא' : 'מסך מלא'); }
-  try { if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); else if (!on) exitFs(); } catch (e) { }
+  if (on) fsAsk(w); else exitFs();
   if (!on) { clearTimeout(vIdleT); w.classList.remove('idle'); } else vWake();
   requestAnimationFrame(() => { vFit(); setTimeout(vFit, 350); });
 }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && app.querySelector('.vwrap.fs')) vFull(false); });
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { const w = app.querySelector('.vwrap.fs'); if (w) { const b = $('vfs'); if (b) b.innerHTML = fsReal() ? FS_OFF : FS_ON; requestAnimationFrame(() => { vFit(); setTimeout(vFit, 350); }); } }));
 addEventListener('keydown', e => { if (e.key === 'Escape' && app.querySelector('.vwrap.fs')) vFull(false); });
 
 /* ---------- ROUNDS ---------- */
