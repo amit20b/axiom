@@ -279,6 +279,7 @@ body:has(.vwrap.fs.idle) .spk{opacity:0;pointer-events:none}
 .vach small{color:#ffc94a;font-size:.78em;font-weight:900}.vach b{font-size:1.05em}
 @keyframes vach{0%{opacity:0;transform:translateX(-120%)}12%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-120%)}}
 .vwrap.fs .vach{font-size:clamp(15px,1.8vw,28px)}.vwrap.fs .vpop{font-size:clamp(22px,3.2vw,48px)}.vwrap.fs .vlvup{font-size:clamp(30px,5.5vw,76px)}
+.vver{text-align:center;font-size:11px;color:rgba(255,255,255,.38);margin-top:6px}.vwrap.fs .vver{display:none}
 .mv .blink{animation:mblink 1.1s steps(2) infinite}
 @keyframes mblink{0%{opacity:1}100%{opacity:.25}}
 /* SCI-CSS-END */
@@ -848,7 +849,7 @@ function fsAsk(w) { try { const el = document.documentElement, f = el.requestFul
 /* the big layout belongs to the video, not to the browser: if real full screen ends by itself (the app, an update, the system), the video stays big; ✕ or the button leaves */
 function vFull(on) {
   const w = app.querySelector('.vwrap'); if (!w) return;
-  if (on == null) on = !w.classList.contains('fs') || fsApi() && !fsReal() && !w.dataset.fsFail;
+  if (on == null) on = !w.classList.contains('fs') || fsApi() && !fsReal();
   w.classList.toggle('fs', on); const b = $('vfs'); if (b) { b.innerHTML = on ? FS_OFF : FS_ON; b.setAttribute('aria-label', on ? 'צא ממסך מלא' : 'מסך מלא'); }
   if (on) fsAsk(w); else exitFs();
   if (!on) { clearTimeout(vIdleT); w.classList.remove('idle'); } else vWake();
@@ -1268,7 +1269,7 @@ function mQ(svg, instant, v) {
   const el = id => svg.querySelector('#m-' + id);
   const later = (ms, f) => { if (instant) return f(); v.cueT.push(setTimeout(() => { if (svg.isConnected) f(); }, ms)); };
   const q = {
-    in: (...ids) => ids.forEach(id => { const e = el(id); if (e) { e.classList.remove('gone'); e.classList.add('on'); } }),
+    in: (...ids) => { if (!instant) vSfx(); ids.forEach(id => { const e = el(id); if (e) { e.classList.remove('gone'); e.classList.add('on'); } }); },
     out: (...ids) => ids.forEach(id => { const e = el(id); if (e) e.classList.add('gone'); }),
     add: (id, c) => { const e = el(id); if (e) e.classList.add(...c.split(' ')); },
     rm: (id, c) => { const e = el(id); if (e) e.classList.remove(...c.split(' ')); },
@@ -2081,7 +2082,7 @@ const VG = { music: true, xp: 0 }; try { VG.music = localStorage.getItem('ax_vmu
 const vIsGame = () => !!(view && view.k === 'video' && view.t && (view.t.video || []).some(x => x.k === 'level'));
 const vGain = sc => !sc || sc.k === 'level' ? 0 : sc.k === 'think' ? (sc.rev ? 100 : 0) : 50;
 const vXpAt = i => { let x = 0; (view.t.video || []).slice(0, i).forEach(sc => x += vGain(sc)); return x; };
-const V_LV = 300;
+const V_LV = 300, V_BUILD = '20.12 · 17:45';
 const vWorld = i => { const V = view.t.video || []; for (let k = i; k >= 0; k--) if (V[k] && V[k].k === 'level') return V[k].h || ''; return ''; };
 function vHudHtml(i) { const xp = vXpAt(i), lv = Math.floor(xp / V_LV) + 1, pc = Math.round((xp % V_LV) / V_LV * 100); return `<div class="vhud" id="vhud"><span class="lv">LVL <b id="vlv">${lv}</b></span><span class="bar"><i id="vxb" style="width:${pc}%"></i></span><span class="xp"><b id="vxp">${xp}</b> XP</span></div>`; }
 function vFxLayer() { const st = $('vst'); if (!st) return null; let l = st.querySelector('.vfxl'); if (!l) { l = document.createElement('div'); l.className = 'vfxl'; st.appendChild(l); } return l; }
@@ -2094,7 +2095,8 @@ function vScore(i) {
     if (lv1 > lv0) setTimeout(() => { vPop(`⭐ LEVEL UP! <b>רמה ${lv1}</b>`, 'vlvup', 2200); try { beep('win'); } catch (e) { } }, 350); }
   if (sc.ach) setTimeout(() => { vPop(`<small>הישג נפתח!</small><b>${esc(sc.ach)}</b>`, 'vach', 3200); try { beep('boot'); } catch (e) { } }, g ? 650 : 100);
 }
-let vMus = null, vNoise = null;
+let vMus = null, vNoise = null, vSfxT = 0;
+function vSfx() { try { if (!sound || !AX_VOL || !vIsGame() || !view.playing) return; const now = performance.now(); if (now - vSfxT < 240) return; vSfxT = now; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(1240, t + .07); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05 * AX_VOL, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .14); } catch (e) { } }
 function vMusic() {
   try {
     const want = VG.music && sound && AX_VOL && vIsGame() && view.playing;
@@ -2194,7 +2196,7 @@ function videoView(tid, start) {
   stopGalaxy(); clearTimers(); view = { k: 'video', t, i: start || 0, playing: false, cueT: [] }; setNav('home'); document.body.classList.remove('alert');
   app.innerHTML = `<div class="vwrap"><div class="vtitle" id="vtt"></div><div class="vstage" id="vst"></div><div class="vpts" id="vpt"></div>
     <div class="vbar" id="vbar">${t.video.map((_, i) => `<button data-vi="${i}" aria-label="פרק ${i + 1}"><i></i></button>`).join('')}</div>
-    <div class="vctl"><button class="ib" id="vprev" aria-label="הקודם">→</button><button class="b vplay" id="vplay">▶ הפעל</button><button class="ib" id="vnext" aria-label="הבא">←</button><button class="b gh vspd" id="vspd" aria-label="מהירות">${vSpdLbl()}</button>${t.video.some(x => x.k === 'level') ? `<button class="ib" id="vmus" aria-label="מוזיקה">${VG.music ? '🎵' : '🔕'}</button>` : ''}<button class="ib" id="vfs" aria-label="מסך מלא">${FS_ON}</button></div>${SITE ? '<div class="small" id="vhint" style="text-align:center;margin-top:12px"><a class="chipb" href="https://claude.ai/artifact/KCqG4nYs4w8fXHGWyCxfaG" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">🎧 לשמוע בקול של Claude</a></div>' : ''}
+    <div class="vctl"><button class="ib" id="vprev" aria-label="הקודם">→</button><button class="b vplay" id="vplay">▶ הפעל</button><button class="ib" id="vnext" aria-label="הבא">←</button><button class="b gh vspd" id="vspd" aria-label="מהירות">${vSpdLbl()}</button>${t.video.some(x => x.k === 'level') ? `<button class="ib" id="vmus" aria-label="מוזיקה">${VG.music ? '🎵' : '🔕'}</button>` : ''}<button class="ib" id="vfs" aria-label="מסך מלא">${FS_ON}</button></div><div class="vver">גרסה ${V_BUILD}</div>${SITE ? '<div class="small" id="vhint" style="text-align:center;margin-top:12px"><a class="chipb" href="https://claude.ai/artifact/KCqG4nYs4w8fXHGWyCxfaG" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">🎧 לשמוע בקול של Claude</a></div>' : ''}
     <div class="vcap" id="vcap" dir="rtl"></div><button class="ib vfsx" id="vfsx" aria-label="צא ממסך מלא">✕</button></div>`;
   backBar('🎬 ' + t.title);
   $('vplay').onclick = () => { if (view.playing) return vPause(); try { TTS && TTS.unlock && TTS.unlock(); } catch (e) { } vPlay(); };
