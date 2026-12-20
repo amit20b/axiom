@@ -2083,7 +2083,7 @@ const VG = { music: true, xp: 0 }; try { VG.music = localStorage.getItem('ax_vmu
 const vIsGame = () => !!(view && view.k === 'video' && view.t && (view.t.video || []).some(x => x.k === 'level'));
 const vGain = sc => !sc || sc.k === 'level' ? 0 : sc.k === 'think' ? (sc.rev ? 100 : 0) : 50;
 const vXpAt = i => { let x = 0; (view.t.video || []).slice(0, i).forEach(sc => x += vGain(sc)); return x; };
-const V_LV = 300, V_BUILD = '20.12 · 17:50';
+const V_LV = 300, V_BUILD = '20.12 · 21:50';
 const vWorld = i => { const V = view.t.video || []; for (let k = i; k >= 0; k--) if (V[k] && V[k].k === 'level') return V[k].h || ''; return ''; };
 function vHudHtml(i) { const xp = vXpAt(i), lv = Math.floor(xp / V_LV) + 1, pc = Math.round((xp % V_LV) / V_LV * 100); return `<div class="vhud" id="vhud"><span class="lv">LVL <b id="vlv">${lv}</b></span><span class="bar"><i id="vxb" style="width:${pc}%"></i></span><span class="xp"><b id="vxp">${xp}</b> XP</span></div>`; }
 function vFxLayer() { const st = $('vst'); if (!st) return null; let l = st.querySelector('.vfxl'); if (!l) { l = document.createElement('div'); l.className = 'vfxl'; st.appendChild(l); } return l; }
@@ -2222,7 +2222,7 @@ async function vPlay() {
     v.gap = true;
     const sc = v.t.video[v.i], S = v.scene; vScore(v.i);
     if (sc && sc.wait) { try { if (S && S.def && S.def.wait) S.def.wait(mQ(S.svg, false, v), sc.wait, S.svg); } catch (e) { } await vSleep(sc.wait); }
-    else await vSleep(Math.round((vIsGame() ? 1500 : 1000) / vRate));
+    else await vSleep(Math.round(900 / vRate));
     if (tok !== vTok) return;
     v.i++;
   }
