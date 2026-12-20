@@ -1080,7 +1080,8 @@ const V_SPD = [[.8, '🐢 איטי'], [.9, '🙂 רגוע'], [1, '🐇 רגיל'
 const vSpdLbl = () => (V_SPD.find(x => Math.abs(x[0] - vRate) < .02) || V_SPD[1])[1];
 function vSpd() { const k = V_SPD.findIndex(x => Math.abs(x[0] - vRate) < .02), nx = V_SPD[(k + 1) % V_SPD.length][0]; vMpc = vMpc * vRate / nx; vRate = nx; window.AX_RATE = nx; try { localStorage.setItem('ax_vrate', String(nx)); } catch (e) { } try { TTS && TTS.setRate && TTS.setRate(nx); } catch (e) { } const b = $('vspd'); if (b) b.textContent = vSpdLbl(); try { toast('מהירות: ' + vSpdLbl()); } catch (e) { } }
 const vSleep = ms => new Promise(r => setTimeout(r, ms));
-const vLines = s => String(s || '').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+const vSent = s => String(s || '').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+const vLines = s => vSent(s).flatMap(l => { if (l.length <= 60) return [l]; const out = []; let cur = ''; l.split(/(?<=[,:;])\s+/).forEach(p => { if (cur && cur.length >= 16 && cur.length + 1 + p.length > 60) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }); if (cur) { if (out.length && cur.length < 12) out[out.length - 1] += ' ' + cur; else out.push(cur); } return out; });
 const vEst = s => vLines(s).reduce((a, l) => a + l.length * vMpc + 340, 500);
 
 /* svg helpers */
@@ -1968,7 +1969,8 @@ MV.nails = {
 function vCompile(sc, def, lines) {
   const say = String(sc.say || ''), starts = []; let p = 0;
   lines.forEach(l => { const k = say.indexOf(l, p); const s = k < 0 ? p : k; starts.push(s); p = s + l.length; });
-  let list = []; try { list = def.cues ? def.cues(sc, lines, starts) : []; } catch (e) { list = []; }
+  const sl = vSent(say), ss = []; { let p2 = 0; sl.forEach(l => { const k = say.indexOf(l, p2); const s = k < 0 ? p2 : k; ss.push(s); p2 = s + l.length; }); }
+  let list = []; try { list = def.cues ? def.cues(sc, sl, ss) : []; } catch (e) { list = []; }
   let pos = 0; const out = [];
   const at = g => { let li = 0; for (let j = 0; j < starts.length; j++) if (starts[j] <= g) li = j; return { li, off: Math.max(0, g - starts[li]) }; };
   for (const [key, fn] of list) {
@@ -2025,22 +2027,28 @@ function vLineStart(i) {
   S.cues.filter(c => c.li === i).forEach(c => v.cueT.push(setTimeout(() => { if (S.svg.isConnected) try { c.fn(q); } catch (e) { } }, c.off * vMpc)));
   S.chips.filter(c => c.li === i).forEach(c => v.cueT.push(setTimeout(() => { const e = app.querySelector(`#vpt [data-p="${c.k}"]`); if (e) e.classList.add('on'); }, c.off * vMpc)));
   app.querySelectorAll('#vcap [data-s]').forEach((e, k) => e.classList.toggle('cur', k === i));
+  vSub(i);
+}
+function vSub(i) {
+  const v = view, S = v.scene; if (!S) return;
   const el = $('msub'); if (!el) return; clearInterval(v.subT);
-  const segs = []; let cur = ''; S.lines[i].split(/(?<=[,:;])\s+/).forEach(part => { if (cur && cur.length + 1 + part.length > 58) { segs.push(cur); cur = part; } else cur = cur ? cur + ' ' + part : part; }); if (cur) segs.push(cur);
+  const segs = []; let cur = ''; S.lines[i].split(/(?<=[,:;])\s+/).forEach(part => { if (cur && cur.length + 1 + part.length > 72) { segs.push(cur); cur = part; } else cur = cur ? cur + ' ' + part : part; }); if (cur) segs.push(cur);
   let base = 0; const info = segs.map(sg => { const words = sg.split(/\s+/); let acc = base; const pos = words.map(w => { const a = acc; acc += w.length + 1; return a; }); const r = { start: base, words, pos }; base += sg.length + 1; return r; });
   let shown = -1; const t0 = performance.now(); el.classList.add('on');
-  const tick = () => { const ch = (performance.now() - t0) / vMpc; let k = 0; for (let j = 0; j < info.length; j++) if (info[j].start <= ch) k = j; if (k !== shown) { el.innerHTML = info[k].words.map(w => `<span>${esc(w)}</span>`).join(' '); shown = k; } [...el.children].forEach((s, w) => s.classList.toggle('said', info[k].pos[w] <= ch)); };
+  const tick = () => { const ch = (performance.now() - t0) / vMpc; let k = 0; for (let j = 0; j < info.length; j++) if (info[j].start <= ch) k = j; if (k !== shown) { el.innerHTML = info[k].words.map(w => `<span>${esc(w)}</span>`).join(' '); shown = k; } [...el.children].forEach(s => s.classList.add('said')); };
   tick(); v.subT = setInterval(tick, 90);
 }
 function vRegLines() { if (TTS && typeof TTS.onLine === 'function' && vLineReg !== TTS) { vLineReg = TTS; try { TTS.onLine(e => { if (vOnLine) vOnLine(e); }); } catch (e) { } } }
 function vNarrate(tok) {
-  const v = view, S = v.scene, lines = S.lines, n = lines.length, fired = new Array(n).fill(false);
+  const v = view, S = v.scene, lines = S.lines, n = lines.length, fired = new Array(n).fill(false), heard = new Array(n).fill(false);
   let lastT = performance.now(), real = false;
   const fire = (i, isReal) => {
-    if (tok !== vTok || i < 0 || i >= n || fired[i]) return;
+    if (tok !== vTok || i < 0 || i >= n) return;
+    if (fired[i]) { if (isReal && !heard[i]) { heard[i] = true; real = true; lastT = performance.now(); vSub(i); } return; }
+    if (isReal) heard[i] = true;
     for (let k = 0; k < i; k++) if (!fired[k]) fire(k, false);
     const now = performance.now();
-    if (isReal && real && i > 0) { const obs = (now - lastT - 280) / Math.max(10, lines[i - 1].length); if (obs > 38 && obs < 140) { vMpc = vMpc * .55 + obs * .45; try { localStorage.setItem('ax_mpc', (vMpc * vRate).toFixed(1)); } catch (e) { } } }
+    if (isReal && real && i > 0) { const obs = (now - lastT - 280) / Math.max(10, lines[i - 1].length); if (obs > 30 && obs < 220) { vMpc = vMpc * .55 + obs * .45; try { localStorage.setItem('ax_mpc', (vMpc * vRate).toFixed(1)); } catch (e) { } } }
     fired[i] = true; lastT = now; if (isReal) real = true;
     vLineStart(i);
   };
@@ -2054,8 +2062,8 @@ function vNarrate(tok) {
       if (tok !== vTok) return clearInterval(poll);
       const nx = fired.indexOf(false); if (nx < 0) return;
       const now = performance.now();
-      if (nx === 0) { if (now - t0 > 1900) fire(0, false); return; }
-      if (now > lastT + lines[nx - 1].length * vMpc * (real ? 1.7 : 1.1) + (real ? 1600 : 400)) fire(nx, false);
+      if (nx === 0) { if (now - t0 > (TTS === DEV_TTS || SITE ? 2500 : 6000)) fire(0, false); return; }
+      if (now > lastT + lines[nx - 1].length * vMpc * (real ? 2.6 : 1.1) + (real ? 3000 : 400)) fire(nx, false);
     }, 120);
     const seqRest = async () => { for (let i = 0; i < n; i++) { if (tok !== vTok) return; if (fired[i]) continue; fire(i, false); try { await TTS.speak(lines[i], { voice: 'glassy', language: 'he', rate: vRate }); } catch (e) { if (tok === vTok) await timerRest(); return; } } };
     let seq = false;
