@@ -2117,9 +2117,9 @@ function vMusic() {
   } catch (e) { }
 }
 function vMusBtn() { VG.music = !VG.music; try { localStorage.setItem('ax_vmus', VG.music ? '1' : '0'); } catch (e) { } const b = $('vmus'); if (b) b.textContent = VG.music ? '🎵' : '🔕'; vMusic(); try { toast(VG.music ? '🎵 מוזיקה פועלת' : '🔕 בלי מוזיקה'); } catch (e) { } }
-function vShow(i, live) {
+function vShow(i, live, from) {
   const v = view; if (v.k !== 'video') return; const sc = v.t.video[i]; if (!sc) return;
-  v.i = i; vClearCues();
+  v.i = i; v.li = from || 0; vClearCues();
   const def = MV[sc.k] || MV.cards, lines = vLines(sc.say), art = (() => { try { return def.art(sc); } catch (e) { return { main: '' }; } })(), keepFx = $('vst').querySelector('.vfxl');
   $('vst').innerHTML = `<div class="vscene"><svg class="mv sk-${def.sky || 'n'}" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${MDEFS}${MSKY}<g id="m-bg" class="mcam">${art.bg || ''}</g><g id="m-cam" class="mcam">${art.main || ''}</g>${art.fx || ''}<rect id="m-flash" class="mflash" width="360" height="300" fill="#fff"/><rect id="m-vig" width="360" height="300" fill="url(#mVig)" pointer-events="none"/><rect id="m-lbT" x="-10" y="-10" width="380" height="22" fill="#000"/><rect id="m-lbB" x="-10" y="288" width="380" height="22" fill="#000"/></svg><div class="msub" id="msub" dir="rtl"></div>${vIsGame() ? vHudHtml(i) : ''}<div class="vnum">${i + 1}/${v.t.video.length}</div><button class="vfsb" id="vfsb" aria-label="מסך מלא">${FS_ON}</button></div>`;
   if (keepFx) $('vst').appendChild(keepFx);
@@ -2133,11 +2133,12 @@ function vShow(i, live) {
   svg.classList.add('instant');
   const q = mQ(svg, true, v); q.cam(...(def.cam0 || [180, 150, 1])); if (def.init) try { def.init(q); } catch (e) { }
   if (!live) { c.out.forEach(x => { try { x.fn(q); } catch (e) { } }); q.cam(...(def.poster || [180, 150, 1])); app.querySelectorAll('#vpt span').forEach(s => s.classList.add('on')); }
+  else if (from > 0) { c.out.filter(x => x.li < from).forEach(x => { try { x.fn(q); } catch (e) { } }); c.chips.filter(x => x.li < from).forEach(x => { const e = app.querySelector(`#vpt [data-p="${x.k}"]`); if (e) e.classList.add('on'); }); }
   vFit(); void svg.getBoundingClientRect(); getComputedStyle(svg.querySelector('#m-cam')).transform;
   requestAnimationFrame(() => svg.classList.remove('instant'));
 }
 function vLineStart(i) {
-  const v = view, S = v.scene; if (!S || !S.svg.isConnected) return;
+  const v = view, S = v.scene; if (!S || !S.svg.isConnected) return; v.li = i;
   const q = mQ(S.svg, false, v);
   S.cues.filter(c => c.li === i).forEach(c => v.cueT.push(setTimeout(() => { if (S.svg.isConnected) try { c.fn(q); } catch (e) { } }, c.off * vMpc)));
   S.chips.filter(c => c.li === i).forEach(c => v.cueT.push(setTimeout(() => { const e = app.querySelector(`#vpt [data-p="${c.k}"]`); if (e) e.classList.add('on'); }, c.off * vMpc)));
@@ -2154,8 +2155,9 @@ function vSub(i) {
   tick(); v.subT = setInterval(tick, 90);
 }
 function vRegLines() { if (TTS && typeof TTS.onLine === 'function' && vLineReg !== TTS) { vLineReg = TTS; try { TTS.onLine(e => { if (vOnLine) vOnLine(e); }); } catch (e) { } } }
-function vNarrate(tok) {
-  const v = view, S = v.scene, lines = S.lines, n = lines.length, fired = new Array(n).fill(false), heard = new Array(n).fill(false);
+function vNarrate(tok, from = 0) {
+  const v = view, S = v.scene, lines = S.lines, n = lines.length, fired = lines.map((_, k) => k < from), heard = lines.map((_, k) => k < from), est = lines.slice(from).reduce((a, l) => a + l.length * vMpc + 340, 500);
+  if (from >= n) return Promise.resolve();
   let lastT = performance.now(), real = false;
   const fire = (i, isReal) => {
     if (tok !== vTok || i < 0 || i >= n) return;
@@ -2177,14 +2179,14 @@ function vNarrate(tok) {
       if (tok !== vTok) return clearInterval(poll);
       const nx = fired.indexOf(false); if (nx < 0) return;
       const now = performance.now();
-      if (nx === 0) { if (now - t0 > (TTS === DEV_TTS || SITE ? 2500 : 6000)) fire(0, false); return; }
+      if (nx === from) { if (now - t0 > (TTS === DEV_TTS || SITE ? 2500 : 6000)) fire(nx, false); return; }
       if (now > lastT + lines[nx - 1].length * vMpc * (real ? 2.6 : 1.1) + (real ? 3000 : 400)) fire(nx, false);
     }, 120);
     const seqRest = async () => { for (let i = 0; i < n; i++) { if (tok !== vTok) return; if (fired[i]) continue; fire(i, false); try { await TTS.speak(lines[i], { voice: 'glassy', language: 'he', rate: vRate }); } catch (e) { if (tok === vTok) await timerRest(); return; } } };
     let seq = false;
-    const finish = async ok => { clearInterval(poll); vOnLine = null; if (tok !== vTok) return res(); if (ok && sound && AX_VOL && !real && !seq && performance.now() - t0 < vEst(S.sc.say) * .3) { seq = true; await seqRest(); await vSleep(500); return res(); } if (ok && sound && AX_VOL) { for (let k = 0; k < n; k++) fire(k, false); await vSleep(tail()); } else { await timerRest(); await vSleep(400); } res(); };
-    let p; try { p = TTS.speak(lines.map((text, i) => ({ text, voice: 'glassy', language: 'he', rate: vRate, id: 'v' + tok + '_' + i }))); } catch (e) { p = Promise.reject(e); }
-    Promise.race([Promise.resolve(p).then(() => true), vSleep(vEst(S.sc.say) * 2 + 5000).then(() => true)]).then(finish, async e => { const code = String(e && e.code || ''); if (/grant/.test(code) && DEV_TTS && TTS !== DEV_TTS) { TTS = DEV_TTS; if (tok === vTok) vNote('🔈 הקול של Claude כבוי כאן, אז מקריא הקול של המכשיר.'); } else if (tok === vTok && !SITE && sound) vNote(/grant/.test(code) ? '🔇 הקול של Claude כבוי. לחץ על כפתור הרמקול העגול של Claude (לא של הסרטון) כדי להפעיל אותו.' : /rate/.test(code) ? '⏳ יותר מדי בקשות קול. נסה שוב בעוד דקה.' : /busy/.test(code) ? '🎙️ הקול לא עובד בזמן הכתבה.' : '⚠️ הקול לא הצליח (' + (code || 'שגיאה') + ').'); if (tok === vTok && sound && AX_VOL && !seq && !SITE && !/stop|busy|rate|time/.test(code) && fired.indexOf(false) >= 0) { clearInterval(poll); vOnLine = null; seq = true; await seqRest(); await vSleep(500); return res(); } const h = SITE && $('vhint'); if (h && !h.dataset.err && tok === vTok && sound) { h.dataset.err = 1; h.insertAdjacentText('afterbegin', '⚠️ הקול של האייפון נכשל. '); } finish(false); });
+    const finish = async ok => { clearInterval(poll); vOnLine = null; if (tok !== vTok) return res(); if (ok && sound && AX_VOL && !real && !seq && performance.now() - t0 < est * .3) { seq = true; await seqRest(); await vSleep(500); return res(); } if (ok && sound && AX_VOL) { for (let k = 0; k < n; k++) fire(k, false); await vSleep(tail()); } else { await timerRest(); await vSleep(400); } res(); };
+    let p; try { p = TTS.speak(lines.slice(from).map((text, j) => ({ text, voice: 'glassy', language: 'he', rate: vRate, id: 'v' + tok + '_' + (from + j) }))); } catch (e) { p = Promise.reject(e); }
+    Promise.race([Promise.resolve(p).then(() => true), vSleep(est * 2 + 5000).then(() => true)]).then(finish, async e => { const code = String(e && e.code || ''); if (/grant/.test(code) && DEV_TTS && TTS !== DEV_TTS) { TTS = DEV_TTS; if (tok === vTok) vNote('🔈 הקול של Claude כבוי כאן, אז מקריא הקול של המכשיר.'); } else if (tok === vTok && !SITE && sound) vNote(/grant/.test(code) ? '🔇 הקול של Claude כבוי. לחץ על כפתור הרמקול העגול של Claude (לא של הסרטון) כדי להפעיל אותו.' : /rate/.test(code) ? '⏳ יותר מדי בקשות קול. נסה שוב בעוד דקה.' : /busy/.test(code) ? '🎙️ הקול לא עובד בזמן הכתבה.' : '⚠️ הקול לא הצליח (' + (code || 'שגיאה') + ').'); if (tok === vTok && sound && AX_VOL && !seq && !SITE && !/stop|busy|rate|time/.test(code) && fired.indexOf(false) >= 0) { clearInterval(poll); vOnLine = null; seq = true; await seqRest(); await vSleep(500); return res(); } const h = SITE && $('vhint'); if (h && !h.dataset.err && tok === vTok && sound) { h.dataset.err = 1; h.insertAdjacentText('afterbegin', '⚠️ הקול של האייפון נכשל. '); } finish(false); });
   });
 }
 function videoView(tid, start) {
@@ -2208,10 +2210,13 @@ async function vPlay() {
   const v = view; if (v.k !== 'video') return;
   v.playing = true; $('vplay').textContent = '⏸ עצור'; const tok = ++vTok; vRegLines(); vWake(); vMusic();
   if (!SITE && TTS && TTS === DEV_TTS) vNote('🔈 הקול של Claude לא זמין כאן, אז מקריא הקול של המכשיר.');
+  const r = v.resumeAt; v.resumeAt = null; let from = r && r.i === v.i ? r.li : 0;
+  if (r && r.i === v.i && r.gap) { v.i++; from = 0; }
   while (view === v && v.playing && v.i < v.t.video.length) {
-    vShow(v.i, true);
-    await vNarrate(tok);
+    vShow(v.i, true, from); v.gap = false;
+    await vNarrate(tok, from); from = 0;
     if (tok !== vTok || view !== v || !v.playing) return;
+    v.gap = true;
     const sc = v.t.video[v.i], S = v.scene; vScore(v.i);
     if (sc && sc.wait) { try { if (S && S.def && S.def.wait) S.def.wait(mQ(S.svg, false, v), sc.wait, S.svg); } catch (e) { } await vSleep(sc.wait); }
     else await vSleep(Math.round((vIsGame() ? 1500 : 1000) / vRate));
@@ -2221,8 +2226,8 @@ async function vPlay() {
   if (view === v && v.i >= v.t.video.length) vEnd();
 }
 function vStopVoice() { vTok++; vOnLine = null; if (view.k === 'video') vClearCues(); try { TTS && TTS.stop && TTS.stop(); } catch (e) { } }
-function vPause() { const v = view; v.playing = false; vStopVoice(); clearTimeout(vIdleT); const fw = app.querySelector('.vwrap.fs'); if (fw) fw.classList.remove('idle'); const b = $('vplay'); if (b) b.textContent = '▶ המשך'; vShow(v.i); }
-function vJump(i) { const v = view; if (v.k !== 'video') return; i = Math.max(0, Math.min(v.t.video.length - 1, i)); const was = v.playing; vStopVoice(); v.playing = false; v.i = i; vShow(i); if (was) vPlay(); }
+function vPause() { const v = view; v.resumeAt = { i: v.i, li: v.li || 0, gap: !!v.gap }; v.playing = false; vStopVoice(); clearTimeout(vIdleT); const fw = app.querySelector('.vwrap.fs'); if (fw) fw.classList.remove('idle'); const b = $('vplay'); if (b) b.textContent = '▶ המשך'; }
+function vJump(i) { const v = view; if (v.k !== 'video') return; i = Math.max(0, Math.min(v.t.video.length - 1, i)); const was = v.playing; vStopVoice(); v.playing = false; v.resumeAt = null; v.gap = false; v.i = i; vShow(i); if (was) vPlay(); }
 function vEnd() {
   const v = view; v.playing = false; vStopVoice(); beep('win'); burst();
   app.querySelector('.vctl').innerHTML = `<button class="b hot" id="vboss">🐉 קרב בוס</button><button class="b gh" id="vagain">↻ שוב</button>`;
