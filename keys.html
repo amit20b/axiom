@@ -25,7 +25,7 @@ textarea{width:100%;direction:ltr;background:#06142c;color:#9fe;border:1px solid
 <h1>🔑 מפתחות להתראות של AXIOM</h1>
 <p class="small">עושים את זה פעם אחת, במחשב. המפתח נוצר כאן בדפדפן ולא נשלח לשום מקום.</p>
 
-<div class="card"><b class="n">1</b><b>יוצרים מפתחות</b><br><button class="b" id="gen">צור מפתחות</button> <span id="st" class="ok"></span></div>
+<div class="card"><b class="n">1</b><b>מפתחות</b><br><span id="st" class="ok">⏳ יוצר מפתחות…</span> <button class="b gh" id="gen" hidden>נסה שוב</button></div>
 
 <div class="card"><b class="n">2</b><b>מפתח סודי לגיטהאב</b>
 <p class="small">מעתיקים ופותחים את גיטהאב. ב־Name כותבים <code>VAPID_PRIVATE</code>, ב־Secret מדביקים, ולוחצים <b>Add secret</b>. את המפתח הזה לא שולחים לאף אחד, גם לא ל־Claude.</p>
@@ -45,16 +45,19 @@ textarea{width:100%;direction:ltr;background:#06142c;color:#9fe;border:1px solid
   function copy(txt, box, msg) {
     navigator.clipboard.writeText(txt).then(function () { document.getElementById('st').textContent = msg; }, function () { box.hidden = false; box.value = txt; box.select(); document.getElementById('st').textContent = 'סמן את הטקסט בתיבה והעתק (Ctrl+C)'; });
   }
-  document.getElementById('gen').onclick = async function () {
-    try {
-      var kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-      var raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
-      priv = (await crypto.subtle.exportKey('jwk', kp.privateKey)).d;
-      code = 'AXIOM-KEY:' + b64u(raw);
+  function make() {
+    var st = document.getElementById('st');
+    if (!window.crypto || !crypto.subtle) { st.textContent = 'הדפדפן הזה לא יכול ליצור מפתחות. פתח את הדף ב־Chrome או ב־Edge.'; return; }
+    crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']).then(function (kp) {
+      return Promise.all([crypto.subtle.exportKey('raw', kp.publicKey), crypto.subtle.exportKey('jwk', kp.privateKey)]);
+    }).then(function (r) {
+      priv = r[1].d; code = 'AXIOM-KEY:' + b64u(new Uint8Array(r[0]));
       document.getElementById('cpk').disabled = false; document.getElementById('cpc').disabled = false;
-      document.getElementById('gen').disabled = true; document.getElementById('st').textContent = '✓ נוצרו. עכשיו שלב 2';
-    } catch (e) { document.getElementById('st').textContent = 'לא הצלחתי: ' + (e.message || e); }
-  };
+      document.getElementById('gen').hidden = true; st.textContent = '✓ המפתחות מוכנים. עכשיו שלב 2';
+    }).catch(function (e) { st.textContent = 'לא הצלחתי: ' + (e && e.message || e); document.getElementById('gen').hidden = false; });
+  }
+  document.getElementById('gen').onclick = make;
+  make();
   document.getElementById('cpk').onclick = function () { copy(priv, document.getElementById('fk'), '✓ המפתח הסודי הועתק. עכשיו מדביקים בגיטהאב'); };
   document.getElementById('cpc').onclick = function () { copy(code, document.getElementById('fc'), '✓ הקוד הועתק. עכשיו מדביקים בצ\'אט עם Claude'); };
 })();
