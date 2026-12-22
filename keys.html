@@ -28,9 +28,9 @@ textarea{width:100%;direction:ltr;background:#06142c;color:#9fe;border:1px solid
 <div class="card"><b class="n">1</b><b>מפתחות</b><br><span id="st" class="ok">⏳ יוצר מפתחות…</span> <button class="b gh" id="gen" hidden>נסה שוב</button></div>
 
 <div class="card"><b class="n">2</b><b>מפתח סודי לגיטהאב</b>
-<p class="small">מעתיקים ופותחים את גיטהאב. ב־Name כותבים <code>VAPID_PRIVATE</code>, ב־Secret מדביקים, ולוחצים <b>Add secret</b>. את המפתח הזה לא שולחים לאף אחד, גם לא ל־Claude.</p>
+<p class="small">מעתיקים ופותחים את גיטהאב. בתיבה מדביקים במקום מה שיש, ולוחצים <b>Update secret</b>. את המפתח הזה לא שולחים לאף אחד, גם לא ל־Claude.</p>
 <button class="b" id="cpk" disabled>📋 העתק מפתח סודי</button>
-<a class="b gh" href="https://github.com/amit20b/homework-watcher/settings/secrets/actions/new" target="_blank" rel="noopener">פתח את גיטהאב ↗</a>
+<a class="b gh" href="https://github.com/amit20b/homework-watcher/settings/secrets/actions/VAPID_PRIVATE" target="_blank" rel="noopener">פתח את גיטהאב ↗</a>
 <textarea id="fk" rows="2" readonly hidden></textarea></div>
 
 <div class="card"><b class="n">3</b><b>קוד ל־Claude</b>
@@ -45,15 +45,24 @@ textarea{width:100%;direction:ltr;background:#06142c;color:#9fe;border:1px solid
   function copy(txt, box, msg) {
     navigator.clipboard.writeText(txt).then(function () { document.getElementById('st').textContent = msg; }, function () { box.hidden = false; box.value = txt; box.select(); document.getElementById('st').textContent = 'סמן את הטקסט בתיבה והעתק (Ctrl+C)'; });
   }
+  var KEY = 'axiom_vapid_pair';
+  function ready(d, pub) {
+    priv = d; code = 'AXIOM-KEY:' + pub;
+    document.getElementById('cpk').disabled = false; document.getElementById('cpc').disabled = false;
+    document.getElementById('gen').hidden = true;
+    document.getElementById('st').textContent = '✓ המפתחות מוכנים (מזהה ' + pub.slice(0, 6) + '). עכשיו שלב 2';
+  }
   function make() {
     var st = document.getElementById('st');
+    try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.d && saved.pub) { ready(saved.d, saved.pub); return; } } catch (e) { }
     if (!window.crypto || !crypto.subtle) { st.textContent = 'הדפדפן הזה לא יכול ליצור מפתחות. פתח את הדף ב־Chrome או ב־Edge.'; return; }
     crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']).then(function (kp) {
       return Promise.all([crypto.subtle.exportKey('raw', kp.publicKey), crypto.subtle.exportKey('jwk', kp.privateKey)]);
     }).then(function (r) {
-      priv = r[1].d; code = 'AXIOM-KEY:' + b64u(new Uint8Array(r[0]));
-      document.getElementById('cpk').disabled = false; document.getElementById('cpc').disabled = false;
-      document.getElementById('gen').hidden = true; st.textContent = '✓ המפתחות מוכנים. עכשיו שלב 2';
+      var pub = b64u(new Uint8Array(r[0]));
+      // keep the same pair on this computer, so a refresh does not make new keys
+      try { localStorage.setItem(KEY, JSON.stringify({ d: r[1].d, pub: pub })); } catch (e) { }
+      ready(r[1].d, pub);
     }).catch(function (e) { st.textContent = 'לא הצלחתי: ' + (e && e.message || e); document.getElementById('gen').hidden = false; });
   }
   document.getElementById('gen').onclick = make;
