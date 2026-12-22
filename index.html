@@ -765,7 +765,7 @@ function home() {
     </div></section>`;
   if (hotEx) out += `<div class="alertb"><div><b>מצב התראה</b><div>${esc(hotEx.title)} ${rel(daysTo(hotEx.due))}</div></div><div class="cd" id="cd"></div>${hotEx.test ? `<div class="row" style="margin:0">${hotEx.test.summary.length ? `<button class="b gh sm" data-sum="${esc(hotEx.test.id)}">📄 סיכום</button>` : ''}<button class="b hot sm" data-boss="${esc(hotEx.test.id)}">🐉 קרב בוס</button></div>` : ''}</div>`;
   let pushAsked = false, pushHave = 1; try { pushAsked = localStorage.getItem('axiom_push_sent') === '1' || localStorage.getItem('axiom_push_no') === '1'; pushHave = +localStorage.getItem('axiom_push_ver') || 1; } catch (e) { }
-  if (pushVer > pushHave && localStorage.getItem('axiom_push_sent') === '1') out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔑</div><div style="flex:1"><b>חידוש התראות</b><div class="small">פעם אחת, שתי דקות: מפתח חדש להתראות</div></div></div><div class="row"><button class="b sm" id="pushRenew">בוא נתחיל</button></div></section>`;
+  if (pushVer >= 3 && pushVer > pushHave) out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔔</div><div style="flex:1"><b>חידוש התראות</b><div class="small">לחיצה אחת, ואז מדביקים קוד בצ'אט עם Claude</div></div></div><div class="row"><button class="b sm" id="pushRenew">בוא נתחיל</button></div></section>`;
   else if (!pushAsked) out += `<section class="pn" style="border-color:var(--c)"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🔔</div><div style="flex:1"><b>התראות לפני מבחנים</b><div class="small">ערב לפני מבחן ובבוקר שלו</div></div></div><div class="row"><button class="b sm" id="pushOn">הפעל התראות</button><button class="b gh sm" id="pushNo">לא עכשיו</button></div></section>`;
   // timeline
   const span = 14, marks = items.filter(i => i.due && daysTo(i.due) >= 0 && daysTo(i.due) <= span);
@@ -2441,32 +2441,22 @@ async function enablePush() {
 }
 
 let pushVer = 1;
-// Renewal: the phone makes a new key pair. The secret half goes only into GitHub (pasted by the user);
-// Claude gets the public half and the new subscription.
+// Renewal: the key pair is made on the computer (keys.html); the phone only subscribes with the site's public key.
 async function renewPush() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (ios && !standalone) return toast('פותחים את AXIOM מהאייקון במסך הבית ולוחצים שוב');
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !crypto.subtle) return toast('המכשיר הזה לא תומך בהתראות מהאתר');
-  let pub, priv, sub;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('המכשיר הזה לא תומך בהתראות מהאתר');
+  let sub;
   try {
     if (!SWR) { SWR = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }
     if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') return toast('ההתראות לא אושרו');
-    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
-    pub = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    priv = (await crypto.subtle.exportKey('jwk', kp.privateKey)).d;
     const old = await SWR.pushManager.getSubscription(); if (old) await old.unsubscribe();
-    sub = await SWR.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(pub) });
-  } catch (e) { return toast('לא הצלחתי ליצור מפתח: ' + (e.message || e)); }
-  const code = 'AXIOM-PUSH2:' + btoa(JSON.stringify({ pub, sub }));
-  app.innerHTML = `<section class="pn end"><div style="font-size:40px">🔑</div><h2>שני צעדים</h2>
-<div class="small" style="text-align:right;margin:10px 0;line-height:1.7"><b>1. מפתח סודי לגיטהאב</b><br>מעתיקים, ובגיטהאב נכנסים ל־amit20b/homework-watcher ← Settings ← Secrets and variables ← Actions ← New repository secret (אם כבר קיים: עריכה). ב־Name כותבים <b>VAPID_PRIVATE</b>, וב־Secret מדביקים.<br>את המפתח הזה לא שולחים לאף אחד, גם לא ל־Claude.</div>
-<div class="row" style="justify-content:center"><button class="b" id="cpk">📋 העתק מפתח סודי</button><a class="b gh" href="https://github.com/amit20b/homework-watcher/settings/secrets/actions/new" target="_blank" rel="noopener" style="text-decoration:none">פתח את גיטהאב</a></div>
-<div class="small" style="text-align:right;margin:14px 0 10px;line-height:1.7"><b>2. קוד ל־Claude</b><br>אחרי שהמפתח בגיטהאב: מעתיקים ומדביקים בצ'אט עם Claude.</div>
-<div class="row" style="justify-content:center"><button class="b" id="cpc">📋 העתק קוד ל־Claude</button></div>
-<div class="small" style="margin-top:12px">אם האפליקציה נסגרה באמצע, מתחילים מחדש מהכרטיס בדף הבית.</div></section>`;
-  $('cpk').onclick = () => navigator.clipboard.writeText(priv).then(() => toast('המפתח הסודי הועתק')).catch(() => toast('לא הצלחתי להעתיק'));
-  $('cpc').onclick = () => navigator.clipboard.writeText(code).then(() => { toast('הקוד הועתק'); try { localStorage.setItem('axiom_push_ver', String(pushVer)); } catch (e) { } }).catch(() => toast('לא הצלחתי להעתיק'));
+    sub = await SWR.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+  } catch (e) { return toast('לא הצלחתי להפעיל התראות: ' + (e.message || e)); }
+  const code = 'AXIOM-PUSH:' + btoa(JSON.stringify(sub));
+  app.innerHTML = `<section class="pn end"><div style="font-size:44px">🔔</div><h2>כמעט סיימנו</h2><div class="small" style="margin:8px 0">מעתיקים את הקוד ומדביקים אותו בצ'אט עם Claude.</div><div class="row" style="justify-content:center"><button class="b" id="cpc">📋 העתק קוד</button><button class="b gh" id="bk">חזרה</button></div></section>`;
+  $('cpc').onclick = () => navigator.clipboard.writeText(code).then(() => { toast('הקוד הועתק. עכשיו מדביקים בצ׳אט עם Claude'); try { localStorage.setItem('axiom_push_ver', String(pushVer)); localStorage.setItem('axiom_push_sent', '1'); } catch (e) { } }).catch(() => toast('לא הצלחתי להעתיק'));
+  $('bk').onclick = home;
 }
 
 // A tap on a "new task" notification opens ?task=HW-xxxxxxxx: offer hints by email (the only email left).

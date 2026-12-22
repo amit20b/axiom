@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AXIOM · מפתחות להתראות</title>
+<style>
+body{margin:0;background:#0b1730;color:#fff;font:17px/1.6 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.card{background:#13264a;border:1.5px solid #40e8ff55;border-radius:16px;padding:16px 18px;margin:14px 0}
+.card b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#40e8ff;color:#06142c;margin-left:8px}
+.b{display:inline-block;background:#40e8ff;color:#06142c;border:0;border-radius:12px;padding:11px 18px;font:800 16px system-ui;cursor:pointer;text-decoration:none;margin:6px 0 0 6px}
+.b.gh{background:transparent;color:#fff;border:1.5px solid #fff8}
+.b:disabled{opacity:.4;cursor:default}
+code{background:#06142c;border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block}
+textarea{width:100%;direction:ltr;background:#06142c;color:#9fe;border:1px solid #40e8ff55;border-radius:8px;font:13px monospace;padding:8px;margin-top:8px}
+.ok{color:#6dffc6;font-weight:800}
+.small{color:#b8c4dc;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🔑 מפתחות להתראות של AXIOM</h1>
+<p class="small">עושים את זה פעם אחת, במחשב. המפתח נוצר כאן בדפדפן ולא נשלח לשום מקום.</p>
+
+<div class="card"><b class="n">1</b><b>יוצרים מפתחות</b><br><button class="b" id="gen">צור מפתחות</button> <span id="st" class="ok"></span></div>
+
+<div class="card"><b class="n">2</b><b>מפתח סודי לגיטהאב</b>
+<p class="small">מעתיקים ופותחים את גיטהאב. ב־Name כותבים <code>VAPID_PRIVATE</code>, ב־Secret מדביקים, ולוחצים <b>Add secret</b>. את המפתח הזה לא שולחים לאף אחד, גם לא ל־Claude.</p>
+<button class="b" id="cpk" disabled>📋 העתק מפתח סודי</button>
+<a class="b gh" href="https://github.com/amit20b/homework-watcher/settings/secrets/actions/new" target="_blank" rel="noopener">פתח את גיטהאב ↗</a>
+<textarea id="fk" rows="2" readonly hidden></textarea></div>
+
+<div class="card"><b class="n">3</b><b>קוד ל־Claude</b>
+<p class="small">אחרי שהמפתח בגיטהאב: מעתיקים ומדביקים בצ'אט עם Claude. בקוד הזה אין שום דבר סודי.</p>
+<button class="b" id="cpc" disabled>📋 העתק קוד ל־Claude</button>
+<textarea id="fc" rows="3" readonly hidden></textarea></div>
+</main>
+<script>
+(function () {
+  var priv = '', code = '';
+  function b64u(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function copy(txt, box, msg) {
+    navigator.clipboard.writeText(txt).then(function () { document.getElementById('st').textContent = msg; }, function () { box.hidden = false; box.value = txt; box.select(); document.getElementById('st').textContent = 'סמן את הטקסט בתיבה והעתק (Ctrl+C)'; });
+  }
+  document.getElementById('gen').onclick = async function () {
+    try {
+      var kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+      var raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+      priv = (await crypto.subtle.exportKey('jwk', kp.privateKey)).d;
+      code = 'AXIOM-KEY:' + b64u(raw);
+      document.getElementById('cpk').disabled = false; document.getElementById('cpc').disabled = false;
+      document.getElementById('gen').disabled = true; document.getElementById('st').textContent = '✓ נוצרו. עכשיו שלב 2';
+    } catch (e) { document.getElementById('st').textContent = 'לא הצלחתי: ' + (e.message || e); }
+  };
+  document.getElementById('cpk').onclick = function () { copy(priv, document.getElementById('fk'), '✓ המפתח הסודי הועתק. עכשיו מדביקים בגיטהאב'); };
+  document.getElementById('cpc').onclick = function () { copy(code, document.getElementById('fc'), '✓ הקוד הועתק. עכשיו מדביקים בצ\'אט עם Claude'); };
+})();
+</script>
+</body>
+</html>
